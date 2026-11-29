@@ -453,7 +453,7 @@ const norm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u03
 const people=g=>[...((ROSTER.find(x=>x.g===g)||{p:[]}).p),...extra.filter(x=>x.grupo===g).map(x=>['x-'+x.id,x.nombre,x.lugar,x.dias,x])];
 function renderAtt(){if(typeof showMe==='function'&&me)showMe();const G=GMAP[state.grupo],all=people(G),q=norm($('#q').value);
   const list=all.filter(p=>!q||norm(p[1]).includes(q));
-  $('#attlist').innerHTML=list.map(([id,n,l,d,x])=>{const a=att[id]||{};return `<div class="att"><div>${esc(n)}${x?' <span class="badge warn">Nuevo</span>':''}<small>${esc(l)} · ${esc(d)}${x&&x.inst?' · '+esc(x.inst):''}${x&&isAdmin()?` · <button class="btn small danger" data-delins="${esc(x.id)}" style="min-height:28px">Quitar</button>`:''}</small></div>
+  $('#attlist').innerHTML=list.map(([id,n,l,d,x])=>{const a=att[id]||{};return `<div class="att"><div>${esc(n)}<small>${esc(l)} · ${esc(d)}${x&&x.inst?' · '+esc(x.inst):''}${x&&isAdmin()?` · <button class="btn small danger" data-delins="${esc(x.id)}" style="min-height:28px">Quitar</button>`:''}</small></div>
   <button class="tick" data-att="${esc(id)}" data-day="lunes" aria-pressed="${!!a.lunes}" aria-label="Lunes ${esc(n)}">${a.lunes?'✓':'L'}</button>
   <button class="tick" data-att="${esc(id)}" data-day="martes" aria-pressed="${!!a.martes}" aria-label="Martes ${esc(n)}">${a.martes?'✓':'M'}</button></div>`}).join('')||'<div class="empty">Sin resultados.</div>';
   const L=all.filter(p=>(att[p[0]]||{}).lunes).length,M=all.filter(p=>(att[p[0]]||{}).martes).length;
@@ -489,7 +489,7 @@ let me=null,pendingSelf=false,lastOk=null;
 const nbHome=document.createComment('newbox');$('#newbox').before(nbHome);
 function placeNewbox(){const nb=$('#newbox');if(me&&me.id){nbHome.after(nb);nb.open=false;nb.hidden=false;$('#ci-new').hidden=false}else{$('#ci-new').closest('p').after(nb);nb.hidden=!pendingSelf;$('#ci-new').hidden=pendingSelf}}
 try{me=JSON.parse(localStorage.getItem('carpa-yo')||'null')}catch(e){}
-const ADMIN_ID='cqf-002',ADMIN_HASH='24885649c6ff673d78fcfff4a5025c918f84a3709b03358c73bdf76539d6ebfa';
+const ADMIN_ID='cqf-002',ADMIN_HASH='2bb2ca0157636ad8e14c654163d1a09ba8e52a08229438cf6e70730b9e1a6236';
 if(me&&me.id===ADMIN_ID&&!me.admin)me=null;
 const isAdmin=()=>!!(me&&me.id===ADMIN_ID&&me.admin);
 async function checkPin(p){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('carpa2026:'+p));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')===ADMIN_HASH}catch(e){return false}}
