@@ -24,7 +24,8 @@ header::before{content:"";position:absolute;inset:0;z-index:-2;background:url(fo
 :root[data-theme=dark] header::before{opacity:.22}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) header::before{opacity:.22}}
 header::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,light-dark(rgba(255,255,255,.88),rgba(15,31,48,.88)) 0%,light-dark(rgba(255,255,255,.55),rgba(15,31,48,.55)) 55%,light-dark(rgba(255,255,255,.25),rgba(15,31,48,.3)) 100%)}
 .top{display:flex;align-items:center;gap:16px;max-width:1240px;margin:0 auto 12px}
-.logo{flex:none;width:clamp(96px,22vw,150px);height:auto;background:#fff;border-radius:16px;padding:4px 6px}
+.logo{flex:none;width:clamp(96px,22vw,150px);height:auto;filter:drop-shadow(0 1px 2px rgba(255,255,255,.7))}
+:root[data-theme=dark] .logo{filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 0 6px rgba(255,255,255,.35))}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .logo{filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 0 6px rgba(255,255,255,.35))}}
 header h1{margin:0;font-size:clamp(20px,3.6vw,30px);line-height:1.05;font-weight:600;color:light-dark(var(--deep),#fff)}
 header p{margin:4px 0 0;font-size:15px;color:var(--mute)}
 .count{display:inline-block;margin-top:8px;background:var(--green);color:#fff;font-weight:800;font-size:14px;padding:3px 12px;border-radius:99px}
