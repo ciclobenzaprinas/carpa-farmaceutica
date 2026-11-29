@@ -34,6 +34,8 @@ nav{display:flex;gap:4px;overflow-x:auto;max-width:1240px;margin:0 auto;padding-
 nav a{flex:none;color:#fff;text-decoration:none;padding:10px clamp(10px,2.5vw,16px);font-size:15px;font-weight:600;border-radius:10px 10px 0 0;min-height:44px}
 nav a[aria-current=page]{background:var(--bg);color:light-dark(var(--deep),#fff);box-shadow:none}
 nav a{font-weight:600}
+nav a.lock{opacity:.5}
+nav a.lock::after{content:"";display:inline-block;width:9px;height:11px;margin-left:6px;vertical-align:-1px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 11'%3E%3Cpath d='M1.5 5V3.5a3 3 0 0 1 6 0V5H8a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H1a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm1.5 0h3V3.5a1.5 1.5 0 0 0-3 0z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 11'%3E%3Cpath d='M1.5 5V3.5a3 3 0 0 1 6 0V5H8a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H1a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm1.5 0h3V3.5a1.5 1.5 0 0 0-3 0z'/%3E%3C/svg%3E") center/contain no-repeat}
 main{padding:20px max(5vw,16px) 48px;max-width:1240px;margin:0 auto}
 .col{max-width:600px}
 fieldset{border:0;padding:0;margin:0 0 18px}
@@ -464,7 +466,7 @@ $('#nadd').addEventListener('click',async()=>{const m=$('#nmsg'),n=$('#nn').valu
   $('#nadd').dataset.c='';$('#nadd').disabled=true;
   try{const ref=await db.collection('inscritos').add({nombre:n.slice(0,120),grupo:GMAP[state.ng],inst,lugar:state.nl,dias:state.nd,creado:new Date().toISOString()});
     m.textContent='Inscrito. Ya aparece en la lista para marcar asistencia.';
-    if(pendingSelf&&ref&&ref.id){pendingSelf=false;me={id:'x-'+ref.id,name:n.slice(0,120)};try{localStorage.setItem('carpa-yo',JSON.stringify(me))}catch(e){}const ok=await markSelf(me.id);showMe();location.hash='#registrar';$('#msg').textContent=ok?`Hola, ${n.split(' ')[0]}. Quedaste inscrito y con asistencia marcada.`:'Quedaste inscrito; marca tu asistencia en la pestaña Asistencia.'}state.grupo=state.ng;document.querySelectorAll('.seg[data-k=grupo]').forEach(drawSeg);
+    if(pendingSelf&&ref&&ref.id){pendingSelf=false;me={id:'x-'+ref.id,name:n.slice(0,120)};try{localStorage.setItem('carpa-yo',JSON.stringify(me))}catch(e){}const ok=await markSelf(me.id);showMe();history.replaceState(null,'','#registrar');route();$('#msg').textContent=ok?`Hola, ${n.split(' ')[0]}. Quedaste inscrito y con asistencia marcada.`:'Quedaste inscrito; marca tu asistencia en la pestaña Asistencia.'}state.grupo=state.ng;document.querySelectorAll('.seg[data-k=grupo]').forEach(drawSeg);
     $('#nn').value='';$('#no').value='';Object.assign(state,{ng:null,nl:null,nd:null});document.querySelectorAll('#newbox .seg').forEach(drawSeg);$('#nof').hidden=true;$('#q').value=n;renderAtt()}
   catch(e){m.textContent='No se pudo inscribir. Intenta de nuevo.'}finally{$('#nadd').disabled=false}});
 document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-delins]');if(!b||!db)return;
@@ -482,11 +484,13 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-at
   finally{busy.delete(id)}});
 
 /* identificación del voluntario */
-let me=null,pendingSelf=false;
+let me=null,pendingSelf=false,lastOk=null;
+const nbHome=document.createComment('newbox');$('#newbox').before(nbHome);
+function placeNewbox(){const nb=$('#newbox');if(me&&me.id){nbHome.after(nb);nb.open=false;nb.hidden=false;$('#ci-new').hidden=false}else{$('#ci-new').closest('p').after(nb);nb.hidden=!pendingSelf;$('#ci-new').hidden=pendingSelf}}
 try{me=JSON.parse(localStorage.getItem('carpa-yo')||'null')}catch(e){}
 const dayKey=()=>state.fecha==='Martes 01/12'?'martes':'lunes';
 function allPeople(){return Object.values(GMAP).flatMap(g=>people(g).map(p=>[...p.slice(0,4),g]))}
-function showMe(){const ok=!!(me&&me.id);$('#checkin').hidden=ok;$('#me').hidden=!ok;$('#f').hidden=!ok;
+function showMe(){const ok=!!(me&&me.id);if(ok!==lastOk){lastOk=ok;placeNewbox();route()}$('#checkin').hidden=ok;$('#me').hidden=!ok;$('#f').hidden=!ok;
   if(ok){$('#me-n').textContent=me.name;const a=att[me.id]||{};$('#me-d').textContent=a[dayKey()]?'asistencia marcada '+state.fecha.split(' ')[0].toLowerCase():'sin asistencia '+state.fecha.split(' ')[0].toLowerCase()}}
 function renderCI(){const q=norm($('#ci-q').value);const box=$('#ci-list');
   if(q.length<2){box.innerHTML='';return}
@@ -501,7 +505,7 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-ci
   const ok=await markSelf(me.id);$('#ci-q').value='';renderCI();showMe();
   $('#msg').textContent=ok?`Hola, ${me.name.split(' ')[0]}. Tu asistencia del ${state.fecha.split(' ')[0].toLowerCase()} quedó marcada.`:'Te identificaste, pero no se pudo marcar la asistencia. Márcala en la pestaña Asistencia.'});
 $('#me-x').addEventListener('click',()=>{me=null;try{localStorage.removeItem('carpa-yo')}catch(e){}$('#msg').textContent='';showMe();$('#ci-q').focus()});
-$('#ci-new').addEventListener('click',()=>{pendingSelf=true;location.hash='#asistencia';$('#newbox').open=true;setTimeout(()=>$('#nn').focus(),50);$('#nmsg').textContent='Inscríbete aquí; quedarás identificado al terminar.'});
+$('#ci-new').addEventListener('click',()=>{pendingSelf=true;placeNewbox();$('#newbox').open=true;setTimeout(()=>$('#nn').focus(),50);$('#nmsg').textContent='Inscríbete aquí; quedarás identificado al terminar.'});
 
 /* encuestas */
 const CONOCEN=[
@@ -582,9 +586,12 @@ let sConocen=[],sAutomed=[];
 function renderSCount(){$('#n-conocen').textContent=sConocen.length+(sConocen.length===1?' respuesta':' respuestas');$('#n-automed').textContent=sAutomed.length+(sAutomed.length===1?' respuesta':' respuestas')}
 
 /* routing */
-function route(){const v=['registrar','registros','resumen','asistencia','encuestas','material'].includes(location.hash.slice(1))?location.hash.slice(1):'registrar';
+function route(){let v=['registrar','registros','resumen','asistencia','encuestas','material'].includes(location.hash.slice(1))?location.hash.slice(1):'registrar';
+  const locked=!(me&&me.id);if(locked&&v!=='registrar'){v='registrar';$('#ci-msg').textContent='Marca tu asistencia para usar la app.'}
+  document.querySelectorAll('nav a').forEach(a=>{const l=locked&&a.dataset.v!=='registrar';a.classList.toggle('lock',l);if(l)a.setAttribute('aria-disabled','true');else a.removeAttribute('aria-disabled')});
   document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!=='v-'+v);
-  document.querySelectorAll('nav a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})}
+  document.querySelectorAll('nav a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  const cur=document.querySelector('nav a[aria-current]');if(cur){const n=cur.parentElement;n.scrollLeft=Math.max(0,cur.offsetLeft-n.offsetLeft-16)}}
 addEventListener('hashchange',()=>{route();if(location.hash==='#encuestas'&&!inked)requestAnimationFrame(sizeSig)});route();
 
 function renderAll(){$('#count').textContent=rows.length+(rows.length===1?' medición':' mediciones');renderList();renderSummary()}
