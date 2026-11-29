@@ -165,7 +165,7 @@ tr.tot td{font-weight:800;border-top:2px solid var(--blue)}
         <div class="err" id="e-sp"></div>
       </div>
 
-      <fieldset><legend>¿Se derivó?</legend><div class="seg" data-k="derivado" data-o="No|Sí"></div></fieldset>
+      <fieldset><legend>¿Se derivó a urgencia o consulta médica?</legend><div class="seg" data-k="derivado" data-o="No|Sí"></div></fieldset>
       <fieldset><label class="l" for="obs">Observaciones</label><textarea id="obs" placeholder="Sin nombre, RUT ni teléfono"></textarea></fieldset>
       <button class="save" id="save" type="submit">Guardar medición</button>
       <div class="msg" id="msg" role="status"></div>
@@ -176,7 +176,7 @@ tr.tot td{font-weight:800;border-top:2px solid var(--blue)}
     <div class="tools">
       <div class="seg" data-k="filtro" data-o="Todos|Lunes 30/11|Martes 01/12"></div>
     </div>
-    <div class="scroll"><table id="tbl"><thead><tr><th>Hora</th><th>Día</th><th>Lugar</th><th class="n">Edad</th><th>Sexo</th><th class="n">PA</th><th>Clasif. PA</th><th class="n">Glic.</th><th>Clasif. glic.</th><th class="n">SpO₂</th><th>Deriv.</th><th>Registró</th><th></th></tr></thead><tbody></tbody></table></div>
+    <div class="scroll"><table id="tbl"><thead><tr><th>Hora</th><th>Día</th><th>Lugar</th><th class="n">Edad</th><th>Sexo</th><th class="n">PA</th><th>Clasif. PA</th><th class="n">Glic.</th><th>Clasif. glic.</th><th class="n">SpO₂</th><th>Derivado a urgencia / consulta</th><th>Registró</th><th></th></tr></thead><tbody></tbody></table></div>
     <div class="empty" id="empty">Todavía no hay mediciones guardadas.</div>
   </section>
 
@@ -421,7 +421,7 @@ function crossTab(title,cats,fn){const m=GRUPOS.map(g=>cats.map(c=>rows.filter(r
   <tr class="tot"><td>Total</td>${tot.map(v=>`<td class="n">${v}</td>`).join('')}<td class="n">${tot.reduce((a,b)=>a+b,0)}</td></tr></tbody></table></div></div>`}
 const avg=(k,dec=0)=>{const v=rows.map(r=>r[k]).filter(x=>typeof x==='number');return v.length?(v.reduce((a,b)=>a+b,0)/v.length).toFixed(dec).replace('.',','):'—'};
 function renderSummary(){const c=(f)=>rows.filter(f).length;
-  const k=[['Personas medidas',rows.length,'pink'],['Mujeres',c(r=>r.sexo==='Femenino')],['Hombres',c(r=>r.sexo==='Masculino')],['Derivados',c(r=>r.derivado==='Sí'),'pink'],
+  const k=[['Personas medidas',rows.length,'pink'],['Mujeres',c(r=>r.sexo==='Femenino')],['Hombres',c(r=>r.sexo==='Masculino')],['Derivados a urgencia o consulta médica',c(r=>r.derivado==='Sí'),'pink'],
     ['PA promedio',avg('pas')+'/'+avg('pad')],['Glicemia promedio',avg('glic')],['SpO₂ promedio',avg('spo2',1)]];
   $('#kpis').innerHTML=k.map(([l,v,cl])=>`<div class="kpi ${cl||''}"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
   $('#tabs').innerHTML=crossTab('Por grupo de edad y sexo biológico',['Femenino','Masculino'],r=>r.sexo)+
@@ -431,7 +431,7 @@ function renderSummary(){const c=(f)=>rows.filter(f).length;
 
 /* export */
 function saveFile(name,text){const u=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
-function csv(){const H=['Fecha registro','Hora','Día','Lugar','Edad','Grupo de edad','Sexo biológico','Diagnóstico previo','PA sistólica','PA diastólica','Pulso','Clasificación PA','Glicemia','Momento glicemia','Clasificación glicemia','SpO2','Clasificación SpO2','Derivado','Observaciones','Registró'];
+function csv(){const H=['Fecha registro','Hora','Día','Lugar','Edad','Grupo de edad','Sexo biológico','Diagnóstico previo','PA sistólica','PA diastólica','Pulso','Clasificación PA','Glicemia','Momento glicemia','Clasificación glicemia','SpO2','Clasificación SpO2','Derivado a urgencia o consulta médica','Observaciones','Registró'];
   const q=v=>{const s=String(v??'');return /[;"\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
   const L=[...rows].reverse().map(r=>[r.creado?r.creado.slice(0,10):'',hora(r.creado),r.fecha,r.lugar,r.edad,grupo(r.edad),r.sexo,r.dx,r.pas,r.pad,r.pulso,clPA(r.pas,r.pad),r.glic,r.momento,clGL(r.glic,r.momento),r.spo2,clSP(r.spo2),r.derivado,r.obs,r.volNombre||''].map(q).join(';'));
   return '﻿'+[H.join(';'),...L].join('\r\n')}
