@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Registro Carpa Farmacéutica</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cercano y claro, como la propia carpa: voluntarios en terreno, teléfono en mano.
+   IDEA: la carpa azul del logo — un toldo azul arriba que cobija el trabajo, el mortero verde como acento.
+   PICTURE: el logo de la carpa en la cabecera y el formulario mismo debajo.
+   COLOUR and TYPE: azul carpa #1a7fe0, azul profundo #0f3a66, verde mortero #4fa52e, tinta #1f3540; Fredoka + Nunito.
+   LAYOUT: cabecera blanca con logo, pestañas en banda azul con borde de toldo, una columna tranquila. */
+:root{color-scheme:light dark;--bg:light-dark(#f5f9fe,#0b1622);--ink:light-dark(#1f3540,#e6eef6);--mute:light-dark(#5a6d7a,#9fb2c3);
+--blue:#1a7fe0;--deep:#0f3a66;--green:#4fa52e;--em:#1a7fe0;--emd:light-dark(#0f5fb0,#7fb8f0);--pink:light-dark(#e4f3dc,#1d3a14);--line:light-dark(#d6e3f0,#22384d);--card:light-dark(#fff,#112233);--field:light-dark(#fff,#0e1c2b);
+--ok:light-dark(#dff2d6,#1f4a14);--warn:light-dark(#fff0c2,#4a3b0c);--bad:light-dark(#ffd9d6,#4d1a17)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.kpi b,nav a,.save,legend,label.l{font-family:Fredoka,Nunito,system-ui,sans-serif}
+header{background:light-dark(#fff,#0f1f30);padding:14px max(5vw,16px) 0;position:relative}
+.top{display:flex;align-items:center;gap:16px;max-width:1240px;margin:0 auto 12px}
+.logo{flex:none;width:clamp(96px,22vw,150px);height:auto;background:#fff;border-radius:16px;padding:4px 6px}
+header h1{margin:0;font-size:clamp(20px,3.6vw,30px);line-height:1.05;font-weight:600;color:light-dark(var(--deep),#fff)}
+header p{margin:4px 0 0;font-size:15px;color:var(--mute)}
+.count{display:inline-block;margin-top:8px;background:var(--green);color:#fff;font-weight:800;font-size:14px;padding:3px 12px;border-radius:99px}
+.navband{background:var(--blue);margin:0 calc(-1*max(5vw,16px));padding:0 max(5vw,16px);border-radius:28px 28px 0 0;box-shadow:inset 0 -4px 0 var(--deep)}
+nav{display:flex;gap:4px;overflow-x:auto;max-width:1240px;margin:0 auto;padding-top:8px}
+nav a{flex:none;color:#fff;text-decoration:none;padding:10px clamp(10px,2.5vw,16px);font-size:15px;font-weight:600;border-radius:10px 10px 0 0;min-height:44px}
+nav a[aria-current=page]{background:var(--bg);color:light-dark(var(--deep),#fff);box-shadow:none}
+nav a{font-weight:600}
+main{padding:20px max(5vw,16px) 48px;max-width:1240px;margin:0 auto}
+.col{max-width:600px}
+fieldset{border:0;padding:0;margin:0 0 18px}
+legend,label.l{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:8px 14px;border:1.5px solid var(--line);background:var(--field);color:var(--ink);border-radius:10px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+input,textarea{font:inherit;font-size:16px;width:100%;min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink)}
+textarea{min-height:72px;resize:vertical}
+input:focus,textarea:focus,button:focus-visible,nav a:focus-visible{outline:3px solid var(--em);outline-offset:2px}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.box{background:var(--card);border-radius:18px;padding:16px;margin-bottom:18px;border:1px solid var(--line);box-shadow:0 2px 0 var(--line)}
+.box h2{font-size:16px;margin:0 0 10px;display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.badge{font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--line);white-space:nowrap}
+.badge.ok{background:var(--ok)}.badge.warn{background:var(--warn)}.badge.bad{background:var(--bad)}.badge:empty{display:none}
+.err{color:light-dark(#b00020,#ff8a8a);font-size:13px;margin-top:4px}
+.save{font-weight:600;font-size:20px;width:100%;min-height:58px;border:0;border-radius:16px;background:var(--green);color:#fff;cursor:pointer;box-shadow:0 4px 0 #3a7f20}
+.save:active{transform:translateY(2px);box-shadow:0 2px 0 #3a7f20}
+.save:disabled{opacity:.5;cursor:default}
+.msg{margin-top:12px;padding:12px 14px;border-radius:10px;background:var(--pink);font-weight:600}
+.msg:empty{display:none}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,128px),1fr));gap:10px;margin-bottom:24px}
+.kpi{background:var(--card);border-radius:18px;padding:14px;border:1px solid var(--line)}
+.kpi b{color:light-dark(var(--deep),#fff)}
+.kpi b{display:block;font-size:clamp(26px,4vw,36px);line-height:1.1;font-weight:800}
+.kpi span{font-size:13px;color:var(--mute)}
+.kpi.pink{background:var(--blue);border-color:var(--blue)}.kpi.pink b,.kpi.pink span{color:#fff}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px}
+h3{font-size:17px;margin:0 0 8px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.tot td{font-weight:800;border-top:2px solid var(--blue)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.btn{font:inherit;font-size:15px;font-weight:700;min-height:44px;padding:8px 16px;border-radius:12px;border:1.5px solid var(--blue);background:var(--field);color:light-dark(var(--deep),#cfe4fa);cursor:pointer}
+.btn.small{min-height:36px;padding:4px 10px;font-size:13px}
+.btn.danger{border-color:light-dark(#b00020,#ff8a8a);color:light-dark(#b00020,#ff8a8a)}
+.note{font-size:13px;color:var(--mute)}
+.banner{background:var(--warn);padding:12px 14px;border-radius:10px;margin-bottom:16px;font-size:14px}
+.banner:empty{display:none}
+.att{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.att small{display:block;color:var(--mute);font-size:13px}
+.tick{font:inherit;font-weight:800;width:64px;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--mute);cursor:pointer}
+.tick[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+.search{max-width:360px}
+.mat h2{font-size:26px;margin:32px 0 6px;padding-top:12px;border-top:4px solid var(--green);color:light-dark(var(--deep),#fff)}.mat h3{margin:18px 0 6px}.mat ul{padding-left:20px}.mat table{margin:6px 0}.mat td{white-space:normal}.mat ol{padding-left:22px}.mat li{margin:4px 0}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}.links a{color:var(--emd);font-weight:600}
+.mebar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--green);border-radius:14px;padding:10px 14px;margin-bottom:18px}
+.pick{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;font:inherit;font-weight:700;min-height:52px;padding:8px 14px;margin-top:6px;border:1.5px solid var(--line);border-radius:12px;background:var(--field);color:var(--ink);cursor:pointer}
+.pick small{font-weight:400;color:var(--mute)}
+.pick:hover{border-color:var(--blue)}
+.empty{padding:28px;text-align:center;color:var(--mute);background:var(--card);border-radius:14px}
+[hidden]{display:none!important}
+@media(max-width:600px){table{font-size:13px}.top{gap:12px}header p{font-size:13px}}
+@media(prefers-reduced-motion:no-preference){.msg{animation:pop .25s ease-out}@keyframes pop{from{transform:translateY(-4px);opacity:0}}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><img class="logo" src="logo.png" alt="Carpa Farmacéutica" width="520" height="457"><div><h1>Registro de mediciones 2026</h1><p>Temuco · Villarrica · 30/11 y 01/12</p><span class="count" id="count">—</span></div></div>
+  <div class="navband"><nav>
+    <a href="#registrar" data-v="registrar">Registrar</a>
+    <a href="#registros" data-v="registros">Registros</a>
+    <a href="#resumen" data-v="resumen">Resumen</a>
+    <a href="#asistencia" data-v="asistencia">Asistencia</a>
+    <a href="#material" data-v="material">Material</a>
+  </nav></div>
+</header>
+<main>
+  <div class="banner" id="banner"></div>
+
+  <section id="v-registrar" class="col">
+    <div class="box" id="checkin" hidden>
+      <h2>¿Quién eres?</h2>
+      <p class="note" style="margin-top:0">Busca tu nombre para marcar tu asistencia. Así quedan firmadas las mediciones que registres.</p>
+      <fieldset><legend>Hoy es</legend><div class="seg" data-k="fecha" data-o="Lunes 30/11|Martes 01/12"></div></fieldset>
+      <input id="ci-q" placeholder="Escribe tu nombre o apellido" autocomplete="off">
+      <div id="ci-list"></div>
+      <p style="margin:14px 0 0"><button class="btn small" id="ci-new" type="button">No estoy en la lista</button></p>
+      <div class="msg" id="ci-msg"></div>
+    </div>
+    <div class="mebar" id="me" hidden><span>Registrando como <b id="me-n"></b> · <span id="me-d"></span></span><button class="btn small" id="me-x" type="button">Cambiar</button></div>
+    <form id="f" novalidate hidden>
+      <fieldset><legend>Fecha</legend><div class="seg" data-k="fecha" data-o="Lunes 30/11|Martes 01/12"></div></fieldset>
+      <fieldset><legend>Lugar</legend><div class="seg" data-k="lugar" data-o="Temuco|Villarrica"></div></fieldset>
+      <div class="row">
+        <fieldset><label class="l" for="edad">Edad (años)</label><input id="edad" inputmode="numeric" autocomplete="off"><div class="err" id="e-edad"></div></fieldset>
+        <fieldset><legend>Sexo biológico</legend><div class="seg" data-k="sexo" data-o="Femenino|Masculino"></div></fieldset>
+      </div>
+      <fieldset><legend>Diagnóstico previo</legend><div class="seg" data-k="dx" data-o="Ninguno|Hipertensión|Diabetes|Ambos|No sabe"></div></fieldset>
+
+      <div class="box"><h2>Presión arterial <span class="badge" id="b-pa"></span></h2>
+        <div class="row">
+          <div><label class="l" for="pas">Sistólica (mmHg)</label><input id="pas" inputmode="numeric" autocomplete="off"></div>
+          <div><label class="l" for="pad">Diastólica (mmHg)</label><input id="pad" inputmode="numeric" autocomplete="off"></div>
+        </div>
+        <div class="row" style="margin-top:10px"><div><label class="l" for="pulso">Pulso (lpm)</label><input id="pulso" inputmode="numeric" autocomplete="off"></div></div>
+        <div class="err" id="e-pa"></div>
+      </div>
+
+      <div class="box"><h2>Glicemia <span class="badge" id="b-gl"></span></h2>
+        <label class="l" for="glic">Glicemia capilar (mg/dL)</label><input id="glic" inputmode="numeric" autocomplete="off">
+        <fieldset style="margin:10px 0 0"><legend>Momento</legend><div class="seg" data-k="momento" data-o="Ayunas|2 h post comida|Al azar"></div></fieldset>
+        <div class="err" id="e-gl"></div>
+      </div>
+
+      <div class="box"><h2>Saturación <span class="badge" id="b-sp"></span></h2>
+        <label class="l" for="spo2">SpO₂ (%)</label><input id="spo2" inputmode="numeric" autocomplete="off">
+        <div class="err" id="e-sp"></div>
+      </div>
+
+      <fieldset><legend>¿Se derivó?</legend><div class="seg" data-k="derivado" data-o="No|Sí"></div></fieldset>
+      <fieldset><label class="l" for="obs">Observaciones</label><textarea id="obs" placeholder="Sin nombre, RUT ni teléfono"></textarea></fieldset>
+      <button class="save" id="save" type="submit">Guardar medición</button>
+      <div class="msg" id="msg" role="status"></div>
+    </form>
+  </section>
+
+  <section id="v-registros" hidden>
+    <div class="tools">
+      <div class="seg" data-k="filtro" data-o="Todos|Lunes 30/11|Martes 01/12"></div>
+    </div>
+    <div class="scroll"><table id="tbl"><thead><tr><th>Hora</th><th>Día</th><th>Lugar</th><th class="n">Edad</th><th>Sexo</th><th class="n">PA</th><th>Clasif. PA</th><th class="n">Glic.</th><th>Clasif. glic.</th><th class="n">SpO₂</th><th>Deriv.</th><th>Registró</th><th></th></tr></thead><tbody></tbody></table></div>
+    <div class="empty" id="empty">Todavía no hay mediciones guardadas.</div>
+  </section>
+
+  <section id="v-resumen" hidden>
+    <div class="kpis" id="kpis"></div>
+    <div class="tools">
+      <button class="btn" id="dl" hidden>Descargar CSV (Excel)</button>
+      <button class="btn" id="cp">Copiar datos</button>
+      <button class="btn" id="dla" hidden>Descargar asistencia (CSV)</button>
+      <span class="note" id="dlmsg"></span>
+    </div>
+    <div class="grid2" id="tabs"></div>
+  </section>
+  <section id="v-asistencia" hidden>
+    <div class="tools"><div class="seg" data-k="grupo" data-o="U. de La Frontera|U. Autónoma|U. Católica de Temuco|Profesionales|Colegio QF|Otra institución"></div></div>
+    <details class="box" id="newbox"><summary style="font-weight:600;cursor:pointer;min-height:32px">¿No está en la lista? Inscribir a alguien nuevo</summary>
+      <div style="margin-top:12px">
+      <fieldset><label class="l" for="nn">Nombre completo</label><input id="nn" autocomplete="off" maxlength="120"></fieldset>
+      <fieldset><legend>Institución</legend><div class="seg" data-k="ng" data-o="U. de La Frontera|U. Autónoma|U. Católica de Temuco|Profesionales|Colegio QF|Otra institución"></div></fieldset>
+      <fieldset id="nof" hidden><label class="l" for="no">¿Cuál institución?</label><input id="no" autocomplete="off" maxlength="80"></fieldset>
+      <fieldset><legend>Lugar</legend><div class="seg" data-k="nl" data-o="Temuco|Villarrica"></div></fieldset>
+      <fieldset><legend>Participa</legend><div class="seg" data-k="nd" data-o="Lunes|Martes|Ambos días"></div></fieldset>
+      <button class="btn" id="nadd" type="button">Inscribir</button> <span class="note" id="nmsg"></span>
+      </div>
+    </details>
+    <div class="tools"><input class="search" id="q" placeholder="Buscar por nombre" autocomplete="off"><span class="note" id="attcount"></span></div>
+    <div class="att" style="border-bottom:2px solid var(--ink)"><b>Nombre</b><b style="width:64px;text-align:center">Lun 30</b><b style="width:64px;text-align:center">Mar 01</b></div>
+    <div id="attlist"></div>
+  </section>
+
+  <section id="v-material" class="mat col" hidden>
+    <div class="tools"><button class="btn small" data-jump="m-p">Presión arterial</button><button class="btn small" data-jump="m-g">Glicemia</button><button class="btn small" data-jump="m-s">Saturación</button></div>
+<article id="m-p"><h2>Toma de presión arterial</h2>
+<h3>Recomendaciones previas a la toma</h3>
+<p>Revisar cada punto con la persona antes de poner el brazalete.</p>
+<ul>
+<li><b>Reposo:</b> 5 minutos sentado y en calma antes de medir.</li>
+<li><b>Cafeína:</b> al menos 1 hora sin café, té, mate, bebidas cola ni energéticas.</li>
+<li><b>Postura:</b> espalda recta y apoyada, los dos pies en el suelo, piernas sin cruzar.</li>
+<li><b>Brazo:</b> apoyado sobre una superficie, a la altura del corazón. Se puede usar cualquiera de los dos brazos.</li>
+<li><b>Brazalete:</b> sobre la piel, por encima del pliegue del codo.</li>
+<li><b>Durante la medición:</b> no moverse y no hablar.</li>
+<li><b>Toma completa:</b> si la persona la pide, son 3 tomas separadas por 3 minutos. Anotar las tres.</li>
+</ul>
+<h3>Valores de presión arterial</h3>
+<p>Desde los 13 años el valor normal es el mismo para todas las edades: menos de 120/80 mmHg.</p>
+<div class="scroll"><table><thead><tr><th>Categoría</th><th>Sistólica (mmHg)</th><th></th><th>Diastólica (mmHg)</th></tr></thead><tbody><tr><td>Normal</td><td>Menos de 120</td><td>y</td><td>Menos de 80</td></tr><tr><td>Elevada</td><td>120 a 129</td><td>y</td><td>Menos de 80</td></tr><tr><td>Hipertensión etapa 1</td><td>130 a 139</td><td>o</td><td>80 a 89</td></tr><tr><td>Hipertensión etapa 2</td><td>140 o más</td><td>o</td><td>90 o más</td></tr><tr><td>Hipertensión severa</td><td>Más de 180</td><td>y/o</td><td>Más de 120</td></tr></tbody></table></div>
+<p>Si la sistólica y la diastólica caen en categorías distintas, se usa la categoría más alta. En Chile, el MINSAL diagnostica hipertensión desde 140/90 mmHg, y el diagnóstico requiere varias mediciones, no una sola toma en la carpa.</p>
+<h3>Qué hacer según el resultado</h3>
+<ul>
+<li><b>Menos de 140/90:</b> entregar el resultado y consejos de estilo de vida (menos sal, actividad física, no fumar).</li>
+<li><b>140/90 o más:</b> repetir la toma tras 3 minutos de reposo. Si se mantiene, recomendar control en su CESFAM o con su médico.</li>
+<li><b>Más de 180/120:</b> repetir la toma. Si hay síntomas (dolor de pecho, falta de aire, dolor de cabeza intenso, alteración de la visión o del habla, debilidad de un lado del cuerpo), derivar de inmediato a urgencias.</li>
+</ul></article>
+<article id="m-g"><h2>Toma de glicemia capilar</h2>
+<h3>Recomendaciones previas a la toma</h3>
+<p>Antes de pinchar, preguntar cuándo fue la última comida: de eso depende con qué valor se compara el resultado.</p>
+<ul>
+<li><b>Ayuno o comida:</b> preguntar si la persona está en ayunas (8 horas sin comer) o cuánto tiempo pasó desde que comió.</li>
+<li><b>Alcohol:</b> si se usa, dejar que el dedo se seque por completo antes de pinchar.</li>
+<li><b>Preparar el equipo:</b> poner la tira en el glucómetro antes de pinchar.</li>
+<li><b>Punción:</b> en el costado de la yema del dedo, no en el centro. Usar una lanceta nueva por persona.</li>
+<li><b>Gota de sangre:</b> masajear suavemente desde la palma hacia la punta, sin apretar fuerte el dedo. Acercar la gota a la tira hasta que la absorba.</li>
+<li><b>Desecho:</b> lanceta al contenedor de cortopunzantes y algodón a la basura.</li>
+</ul>
+<h3>Valores de glicemia en adultos</h3>
+<p>En ayunas, lo normal es menos de 100 mg/dL; a cualquier hora del día sin ayuno, menos de 200 mg/dL. Los valores son los mismos para todas las edades adultas.</p>
+<div class="scroll"><table><thead><tr><th>Momento de la toma</th><th>Normal (mg/dL)</th><th>Alterado / prediabetes (mg/dL)</th><th>Sugerente de diabetes (mg/dL)</th></tr></thead><tbody><tr><td>En ayunas (8 h sin comer)</td><td>70 a 99</td><td>100 a 125</td><td>126 o más</td></tr><tr><td>2 horas después de comer</td><td>Menos de 140</td><td>140 a 199</td><td>200 o más</td></tr><tr><td>Al azar (sin ayuno)</td><td>Menos de 200</td><td>—</td><td>200 o más, con síntomas</td></tr></tbody></table></div>
+<p>Bajo 70 mg/dL, a cualquier hora, es hipoglicemia (glicemia baja).</p>
+<p>Los criterios de diagnóstico son de glucosa en plasma medida en laboratorio, no de glucómetro. Un valor alto en la carpa es una señal para consultar, no un diagnóstico: la diabetes se confirma con exámenes repetidos. Los síntomas típicos de glicemia alta son orinar mucho, sed intensa y baja de peso sin explicación.</p>
+<h3>Qué hacer según el resultado</h3>
+<ul>
+<li><b>Antes de informar un valor muy alto o muy bajo:</b> repetir la medición con las manos lavadas y una tira nueva, para descartar un error de técnica.</li>
+<li><b>Dentro de lo normal:</b> entregar el resultado y consejos de estilo de vida.</li>
+<li><b>Alterado (100 a 125 en ayunas, o 140 a 199 después de comer):</b> recomendar control en su CESFAM o con su médico.</li>
+<li><b>126 o más en ayunas, o 200 o más sin ayuno:</b> recomendar control médico pronto para confirmar con exámenes de laboratorio.</li>
+<li><b>Menos de 70:</b> si la persona está consciente y puede tragar, darle algo azucarado (jugo, azúcar en agua) y volver a medir en 15 minutos. Si está confusa, somnolienta o no mejora, derivar a urgencias.</li>
+</ul></article>
+<article id="m-s"><h2>Saturación de oxígeno</h2>
+<h3>Recomendaciones previas a la medición</h3>
+<p>El oxímetro lee la luz que atraviesa el dedo, así que todo lo que bloquee esa luz o reduzca la circulación altera el resultado.</p>
+<ul>
+<li><b>Reposo:</b> sentado y tranquilo unos minutos antes de medir.</li>
+<li><b>Esmalte y uñas:</b> usar un dedo sin esmalte (sobre todo oscuro) ni uñas acrílicas.</li>
+<li><b>Manos tibias:</b> si la persona tiene las manos frías, frotarlas antes. El frío baja la lectura.</li>
+<li><b>Dedo:</b> de preferencia el índice o el medio, con la mano relajada y apoyada bajo el nivel del corazón.</li>
+<li><b>Durante la medición:</b> no mover la mano ni hablar.</li>
+<li><b>Lectura:</b> esperar a que el número se estabilice (unos 30 segundos) y anotar el valor estable, no el primero que aparece.</li>
+<li><b>Si la señal es mala:</b> cambiar de dedo o de mano y volver a medir.</li>
+</ul>
+<h3>Valores de saturación y pulso</h3>
+<p>En personas sanas, la saturación normal en reposo es de 95 % a 100 %, en niños y adultos por igual.</p>
+<div class="scroll"><table><thead><tr><th>Saturación (SpO₂)</th><th>Interpretación</th></tr></thead><tbody><tr><td>95 % a 100 %</td><td>Normal</td></tr><tr><td>91 % a 94 %</td><td>Bajo lo normal. Algunas personas con enfermedad pulmonar o cardíaca viven con estos valores</td></tr><tr><td>89 % a 90 %</td><td>Bajo</td></tr><tr><td>88 % o menos</td><td>Muy bajo: requiere atención médica inmediata</td></tr><tr><td>Pulso en reposo</td><td>Normal (latidos por minuto)</td></tr><tr><td>Adultos</td><td>60 a 100</td></tr></tbody></table></div>
+<p>El oxímetro es una estimación: puede marcar unos puntos por encima o por debajo del valor real, y es menos exacto bajo 90 %, con la piel más oscura, con mala circulación o en fumadores.</p>
+<h3>Qué hacer según el resultado</h3>
+<ul>
+<li><b>95 % o más:</b> entregar el resultado.</li>
+<li><b>91 % a 94 %:</b> revisar la técnica (dedo, esmalte, manos frías) y repetir. Si se mantiene y la persona no tiene una enfermedad pulmonar o cardíaca conocida, recomendar consulta en su CESFAM.</li>
+<li><b>90 % o menos:</b> repetir de inmediato en otro dedo. Si se confirma, derivar a atención médica.</li>
+<li><b>88 % o menos, o falta de aire, labios o dedos morados, confusión o dolor de pecho con cualquier valor:</b> derivar de inmediato a urgencias.</li>
+</ul></article>
+  </section>
+</main>
+<script type="application/json" id="roster">[{"g":"Universidad de La Frontera","c":"ufro","p":[["ufro-001","Alfonso Sebastián Pérez González","Temuco","Ambos días"],["ufro-002","Anabela Antonia Araya Herrera","Temuco","Lunes"],["ufro-003","Angela Victoria Carrasco Retamal","Temuco","Lunes"],["ufro-004","Anita Constanza Maldonado Quilaqueo","Temuco","Martes"],["ufro-005","Antonia Anaís Oñate Silva","Temuco","Martes"],["ufro-006","Antonia Lizama Figueroa","Temuco","Ambos días"],["ufro-007","Antonia Paula Moncada Cid","Temuco","Martes"],["ufro-008","Antonia Sofía Zavalla Armijo","Temuco","Ambos días"],["ufro-009","Benjamin Alonso Millar Lleuful","Villarrica","Ambos días"],["ufro-010","Benjamin Felipe Cofré Zavala","Temuco","Martes"],["ufro-011","Benjamin Oscar Ignacio Vasquez Moya","Temuco","Ambos días"],["ufro-012","Bethzabet Abigail Zúñiga Garrido","Temuco","Martes"],["ufro-013","Brisny Torres Alonqueo","Temuco","Ambos días"],["ufro-014","Bárbara Victoria Estefania Tiznado Espinoza","Temuco","Ambos días"],["ufro-015","Cadmiel Alejandro Manríquez Rodríguez","Temuco","Ambos días"],["ufro-016","Camila Abigail Toro Chicao","Temuco","Ambos días"],["ufro-017","Camila Andrea Mardones Campos","Temuco","Ambos días"],["ufro-018","Camila Antonia Fonseca Aguilera","Temuco","Lunes"],["ufro-019","Camila Arriagada Abello","Temuco","Ambos días"],["ufro-020","Camila Beatriz Suazo Martinez","Temuco","Lunes"],["ufro-021","Camila Belén Soto Millar","Villarrica","Martes"],["ufro-022","Catalina Belén Castro Cárdenas","Temuco","Martes"],["ufro-023","Catalina Belén Ramírez Galindo","Temuco","Lunes"],["ufro-024","Catalina Judith Collin Elgueta","Temuco","Martes"],["ufro-025","Catalina Rubilar","Temuco","Ambos días"],["ufro-026","Catalina del Rosario Villagra Vergara","Temuco","Ambos días"],["ufro-027","Constanza Alexandra Gangas Sandoval","Temuco","Martes"],["ufro-028","Constanza Andrea Astorga Lavoz","Temuco","Ambos días"],["ufro-029","Constanza Catalina Garcia Flores","Temuco","Lunes"],["ufro-030","Constanza Cecilia Prado Arriagada","Temuco","Lunes"],["ufro-031","Cristian Fernando Salgado Alarcón","Temuco","Martes"],["ufro-032","Cristóbal Moisés Cayupil Matus","Temuco","Lunes"],["ufro-033","David Esteban Perez Meza","Temuco","Lunes"],["ufro-034","Edgardo Anibal Soto Briones","Temuco","Lunes"],["ufro-035","Eduardo Andres Espinoza Sepulveda","Temuco","Lunes"],["ufro-036","Erwin Francisco Leal Delgado","Temuco","Ambos días"],["ufro-037","Fernanda Rocío Vergara Córdova","Temuco","Ambos días"],["ufro-038","Francisca Alejandra Ferrer Merino","Temuco","Martes"],["ufro-039","Francisca Ignacia Villablanca Diaz","Temuco","Martes"],["ufro-040","Francisca Sofía del Pilar Aedo Palavecino","Temuco","Lunes"],["ufro-041","Gabriel Ignacio Salazar Heredia","Temuco","Martes"],["ufro-042","Gabriel Jeria Matus","Villarrica","Martes"],["ufro-043","Gabriela Catalina Orellana Ortiz","Temuco","Ambos días"],["ufro-044","Gabriela Millaray Calfulaf Lefno","Temuco","Ambos días"],["ufro-045","Ignacia Beatriz Quintoman Huaiquian","Temuco","Martes"],["ufro-046","Ignacio Sebastian Salazar Muñoz","Temuco","Ambos días"],["ufro-047","Isidora Araneda Huenchumán","Temuco","Martes"],["ufro-048","Isidora Valentina Morales Millán","Temuco","Lunes"],["ufro-049","Janira Isabel Palma Sepulveda","Temuco","Lunes"],["ufro-050","Joaquina Roa Bravo","Temuco","Martes"],["ufro-051","Joaquín Hernández García","Temuco","Lunes"],["ufro-052","Jose","Temuco","Martes"],["ufro-053","Josefa Catalina Quintremil Arcos","Temuco","Ambos días"],["ufro-054","Josefina Antonia Esparza Toro","Temuco","Lunes"],["ufro-055","Kathalyna Ignacia Guerra Fuentes","Temuco","Ambos días"],["ufro-056","Katherine Yuliana Huenuqueo Marilef","Temuco","Ambos días"],["ufro-057","Krisna Alejandra Spiess Lagos","Temuco","Lunes"],["ufro-058","Leticia Isabel López López","Temuco","Martes"],["ufro-059","Lucita Anais Almendra Olivera","Temuco","Lunes"],["ufro-060","Luis Eduardo Carmona Calfuan","Temuco","Martes"],["ufro-061","Macarena Fernanda Curin Alchao","Temuco","Ambos días"],["ufro-062","Manuel Alonso Fernández Vargas","Temuco","Martes"],["ufro-063","Manuel Jorge Isla López","Temuco","Martes"],["ufro-064","Marcelo Efrain Rojas Manriquez","Temuco","Ambos días"],["ufro-065","Maria Paz Huenchual Cayuman","Temuco","Lunes"],["ufro-066","Marian Jesús Pinchulaf Illezca","Temuco","Ambos días"],["ufro-067","Matias Ignacio Aranguiz Fuentes","Temuco","Lunes"],["ufro-068","Matias Ignacio Montecinos Torres","Temuco","Lunes"],["ufro-069","Maximiliano Hernández Palma","Temuco","Ambos días"],["ufro-070","Melissa Mabel Soto González","Temuco","Lunes"],["ufro-071","Michelle Fernanda Nahuelpan Rupayán","Temuco","Ambos días"],["ufro-072","Natalia Andrea Alarcón Nahuelhual","Temuco","Lunes"],["ufro-073","Natanael Edgardo Muñoz Catripan","Temuco","Martes"],["ufro-074","Nicol Andrea Salgado Jara","Temuco","Ambos días"],["ufro-075","Nicolás Alonso Espinoza Torres","Temuco","Ambos días"],["ufro-076","Paola Alejandra Arias Muñoz","Temuco","Lunes"],["ufro-077","Pilar Ignacia Bueno Riquelme","Temuco","Ambos días"],["ufro-078","Rocio Catalina Vergara Villablanca","Temuco","Martes"],["ufro-079","Romina Muñoz Zapata","Temuco","Martes"],["ufro-080","Ruben Espinoza Schulz","Temuco","Lunes"],["ufro-081","Sebastian Silva Vega","Temuco","Ambos días"],["ufro-082","Sebastián Amaro Díaz Burgos","Temuco","Martes"],["ufro-083","Sebastián Mauricio Morales Monsálvez","Temuco","Ambos días"],["ufro-084","Susana Yolanda Hermosilla Ñanco","Temuco","Ambos días"],["ufro-085","Tatiana de la Barra Candia","Temuco","Martes"],["ufro-086","Tomás Monsalves Gutiérrez","Temuco","Martes"],["ufro-087","Trinidad Antonia Burgos Álvarez","Temuco","Ambos días"],["ufro-088","Valentina Anaís Becerra Gómez","Temuco","Martes"],["ufro-089","Valentina Constanza Maripan","Villarrica","Martes"],["ufro-090","Vicente Martín Adolfo Osses Palavecino","Temuco","Lunes"],["ufro-091","Vicente Nicolás Araya Torres","Temuco","Ambos días"],["ufro-092","Vicente Sebastián Benvenuto González","Temuco","Martes"],["ufro-093","Wladimir Arturo Gachot Araya","Temuco","Lunes"],["ufro-094","Yaritza Miranda Leal","Temuco","Martes"],["ufro-095","Yunseo Jin Heo","Villarrica","Martes"]]},{"g":"Universidad Autónoma","c":"ua","p":[["ua-001","Aníbal Andrés Torres Muñoz","Temuco","Lunes"],["ua-002","Claudio César Varela Cayuleo","Temuco","Lunes"],["ua-003","Fabian Esteban Correa Huenchullan","Temuco","Lunes"],["ua-004","Florencia Ignacia Manquenahuel Carrasco","Temuco","Martes"],["ua-005","Josseline Jasmine Rubilar Sáez","Temuco","Lunes"],["ua-006","Martin Alexis Hermosilla Medina","Temuco","Lunes"],["ua-007","María Magdalena Pérez Ortiz","Temuco","Lunes"],["ua-008","Nazareth Ibacache Rodríguez","Temuco","Lunes"],["ua-009","Paulina Belén Inostroza Zapata","Temuco","Lunes"],["ua-010","Rodrigo Ignacio Almendras Vega","Temuco","Lunes"],["ua-011","Sebastián Ignacio Escobar Zárate","Temuco","Lunes"],["ua-012","Sophia Moraga","Villarrica","Ambos días"],["ua-013","Valentina Paz Zúñiga Navarrete","Temuco","Ambos días"]]},{"g":"Universidad Católica de Temuco","c":"uct","p":[["uct-001","Benjamín Andrés Fuentes Matamala","Temuco","Martes"],["uct-002","Daniela Alexandra González Flores","Temuco","Martes"],["uct-003","Elena Isabel Conejeros Pereira","Temuco","Lunes"],["uct-004","Esteban Enrique Collio Gallardo","Temuco","Lunes"],["uct-005","Fernanda Anaís Pérez Fernández","Temuco","Lunes"],["uct-006","Francisca Valdebenito Campos","Temuco","Lunes"]]},{"g":"Profesionales","c":"prof","p":[["prof-001","Gerson Moisés Gajardo Regla","Villarrica","Martes"],["prof-002","Sandra Ximena Torres Perez","Temuco","Lunes"]]},{"g":"Colegio QF","c":"cqf","p":[["cqf-001","Macarena Bizama","Por definir","Por definir"],["cqf-002","Carlos Neira","Por definir","Por definir"],["cqf-003","Claudio Martinez","Por definir","Por definir"],["cqf-004","Benjamín Vasquez","Por definir","Por definir"]]}]</script>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,setDoc,updateDoc,onSnapshot,query,orderBy} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const GRUPOS=['Menor de 18','18 a 29','30 a 44','45 a 59','60 a 74','75 y más'];
+const grupo=e=>e==null?'':e<18?GRUPOS[0]:e<30?GRUPOS[1]:e<45?GRUPOS[2]:e<60?GRUPOS[3]:e<75?GRUPOS[4]:GRUPOS[5];
+const clPA=(s,d)=>s==null||d==null?'':(s>180||d>120)?'Severa':(s>=140||d>=90)?'HTA etapa 2':(s>=130||d>=80)?'HTA etapa 1':s>=120?'Elevada':'Normal';
+const clGL=(g,m)=>{if(g==null)return'';if(g<70)return'Hipoglicemia';
+  if(m==='Ayunas')return g<100?'Normal':g<126?'Alterada':'Sobre rango';
+  if(m==='2 h post comida')return g<140?'Normal':g<200?'Alterada':'Sobre rango';
+  return g<200?'Normal':'Sobre rango'};
+const clSP=s=>s==null?'':s>=95?'Normal':s>=91?'Bajo lo normal':s>=89?'Bajo':'Muy bajo';
+const tone=c=>({'Normal':'ok','Elevada':'warn','HTA etapa 1':'warn','Alterada':'warn','Bajo lo normal':'warn'}[c]||(c?'bad':''));
+
+let db=null,uid=null,rows=[],canWrite=true;
+const state={fecha:null,lugar:null,sexo:null,dx:null,momento:null,derivado:'No',filtro:'Todos',grupo:'U. de La Frontera',ng:null,nl:null,nd:null};
+try{const s=JSON.parse(localStorage.getItem('carpa-pref')||'{}');if(s.fecha)state.fecha=s.fecha;if(s.lugar)state.lugar=s.lugar}catch(e){}
+if(!state.fecha){const d=new Date();state.fecha=(d.getMonth()===11&&d.getDate()===1)?'Martes 01/12':'Lunes 30/11'}
+
+/* segmented buttons */
+function drawSeg(el){const k=el.dataset.k;el.innerHTML=el.dataset.o.split('|').map(o=>`<button type="button" aria-pressed="${state[k]===o}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}
+document.querySelectorAll('.seg').forEach(drawSeg);
+document.addEventListener('click',ev=>{const b=ev.target.closest('.seg button');if(!b)return;const el=b.parentElement,k=el.dataset.k,v=b.dataset.v;
+  state[k]=(state[k]===v&&!['fecha','lugar','filtro','derivado','grupo','ng','nl','nd'].includes(k))?null:v;document.querySelectorAll(`.seg[data-k="${k}"]`).forEach(drawSeg);if(k==='fecha')showMe();
+  if(k==='fecha'||k==='lugar'){try{localStorage.setItem('carpa-pref',JSON.stringify({fecha:state.fecha,lugar:state.lugar}))}catch(e){}}
+  if(k==='filtro')renderList();if(k==='grupo')renderAtt();if(k==='ng')$('#nof').hidden=v!=='Otra institución';live()});
+
+/* number parsing + live badges */
+const num=id=>{const t=$('#'+id).value.trim().replace(',','.');if(t==='')return null;const n=Number(t);return Number.isFinite(n)?n:NaN};
+function setBadge(id,c){const b=$(id);b.textContent=c;b.className='badge '+tone(c)}
+function live(){const s=num('pas'),d=num('pad'),g=num('glic'),o=num('spo2');
+  setBadge('#b-pa',Number.isNaN(s)||Number.isNaN(d)?'':clPA(s,d));
+  setBadge('#b-gl',Number.isNaN(g)?'':clGL(g,state.momento));
+  setBadge('#b-sp',Number.isNaN(o)?'':clSP(o))}
+['pas','pad','glic','spo2'].forEach(i=>$('#'+i).addEventListener('input',live));
+
+function validate(){const errs={};const chk=(id,lo,hi,key,label)=>{const v=num(id);if(v===null)return null;if(Number.isNaN(v)||v<lo||v>hi){errs[key]=(errs[key]?errs[key]+' ':'')+`${label}: revisa el valor (${lo}–${hi}).`}return v};
+  const edad=chk('edad',0,120,'edad','Edad');if(edad===null)errs.edad='Falta la edad.';
+  const pas=chk('pas',60,260,'pa','Sistólica'),pad=chk('pad',30,160,'pa','Diastólica'),pulso=chk('pulso',30,220,'pa','Pulso');
+  if((pas===null)!==(pad===null))errs.pa=(errs.pa||'')+' Anota sistólica y diastólica.';
+  const glic=chk('glic',20,600,'gl','Glicemia');if(glic!==null&&!state.momento)errs.gl=(errs.gl||'')+' Elige el momento de la glicemia.';
+  const spo2=chk('spo2',50,100,'sp','SpO₂');
+  if(!state.sexo)errs.edad=(errs.edad?errs.edad+' ':'')+'Elige el sexo biológico.';
+  if(pas===null&&glic===null&&spo2===null)errs.sp='Anota al menos una medición.';
+  $('#e-edad').textContent=errs.edad||'';$('#e-pa').textContent=errs.pa||'';$('#e-gl').textContent=errs.gl||'';$('#e-sp').textContent=errs.sp||'';
+  return Object.keys(errs).length?null:{fecha:state.fecha,lugar:state.lugar||'',edad,sexo:state.sexo,dx:state.dx||'',pas,pad,pulso,glic,momento:glic===null?'':state.momento,spo2,derivado:state.derivado,obs:$('#obs').value.trim().slice(0,500)}}
+
+$('#f').addEventListener('submit',async ev=>{ev.preventDefault();const msg=$('#msg');msg.textContent='';
+  if(!db){msg.textContent='No hay conexión con la base de datos. Revisa que hayas iniciado sesión.';return}
+  if(!canWrite){msg.textContent='Tu acceso es solo de lectura. Pide al organizador que te dé permiso para editar.';return}
+  if(!state.lugar){msg.textContent='Elige el lugar (Temuco o Villarrica).';return}
+  const d=validate();if(!d){msg.textContent='Revisa los campos marcados.';return}
+  const btn=$('#save');btn.disabled=true;btn.textContent='Guardando…';
+  try{const r=await db.collection('mediciones').add({...d,vol:me?me.id:'',volNombre:me?me.name:'',creado:new Date().toISOString()});
+    ['edad','pas','pad','pulso','glic','spo2','obs'].forEach(i=>$('#'+i).value='');
+    Object.assign(state,{sexo:null,dx:null,momento:null,derivado:'No'});document.querySelectorAll('#f .seg').forEach(drawSeg);live();
+    msg.textContent=r.pending?'Guardada en el teléfono: se enviará sola cuando haya señal. Lista para la siguiente persona.':'Medición guardada. Lista para la siguiente persona.';$('#edad').focus()}
+  catch(e){msg.textContent=e&&e.code==='permission-denied'?'La base de datos rechazó el registro: revisa los valores.':'No se pudo guardar. Intenta de nuevo en unos segundos.'}
+  finally{btn.disabled=false;btn.textContent='Guardar medición'}});
+
+/* list */
+const hora=iso=>{try{return new Date(iso).toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit'})}catch(e){return''}};
+function renderList(){const tb=$('#tbl tbody');const list=rows.filter(r=>state.filtro==='Todos'||r.fecha===state.filtro);
+  $('#empty').hidden=list.length>0;$('#tbl').hidden=!list.length;
+  tb.innerHTML=list.map(r=>{const pa=clPA(r.pas,r.pad),gl=clGL(r.glic,r.momento);
+    return `<tr><td>${esc(hora(r.creado))}</td><td>${esc((r.fecha||'').split(' ')[0])}</td><td>${esc(r.lugar)}</td><td class="n">${esc(r.edad)}</td><td>${esc((r.sexo||'').slice(0,1))}</td>
+    <td class="n">${r.pas!=null?esc(r.pas+'/'+r.pad):''}</td><td><span class="badge ${tone(pa)}">${esc(pa)}</span></td>
+    <td class="n">${esc(r.glic??'')}</td><td><span class="badge ${tone(gl)}">${esc(gl)}</span></td><td class="n">${esc(r.spo2??'')}</td><td>${esc(r.derivado)}</td>
+    <td>${esc(r.volNombre||'')}</td><td>${canWrite?`<button class="btn small danger" data-del="${esc(r.id)}">Anular</button>`:''}</td></tr>`}).join('')}
+document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-del]');if(!b||!db)return;
+  if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='¿Seguro?';setTimeout(()=>{if(b.isConnected){b.dataset.c='';b.textContent='Anular'}},4000);return}
+  b.disabled=true;try{await db.collection('mediciones').doc(b.dataset.del).update({anulado:true})}catch(e){b.disabled=false;b.textContent='Error'}});
+
+/* summary */
+function crossTab(title,cats,fn){const m=GRUPOS.map(g=>cats.map(c=>rows.filter(r=>grupo(r.edad)===g&&fn(r)===c).length));
+  const tot=cats.map((_,j)=>m.reduce((a,r)=>a+r[j],0));
+  return `<div><h3>${esc(title)}</h3><div class="scroll"><table><thead><tr><th>Grupo de edad</th>${cats.map(c=>`<th class="n">${esc(c)}</th>`).join('')}<th class="n">Total</th></tr></thead><tbody>
+  ${GRUPOS.map((g,i)=>`<tr><td>${esc(g)}</td>${m[i].map(v=>`<td class="n">${v}</td>`).join('')}<td class="n"><b>${m[i].reduce((a,b)=>a+b,0)}</b></td></tr>`).join('')}
+  <tr class="tot"><td>Total</td>${tot.map(v=>`<td class="n">${v}</td>`).join('')}<td class="n">${tot.reduce((a,b)=>a+b,0)}</td></tr></tbody></table></div></div>`}
+const avg=(k,dec=0)=>{const v=rows.map(r=>r[k]).filter(x=>typeof x==='number');return v.length?(v.reduce((a,b)=>a+b,0)/v.length).toFixed(dec).replace('.',','):'—'};
+function renderSummary(){const c=(f)=>rows.filter(f).length;
+  const k=[['Personas medidas',rows.length,'pink'],['Mujeres',c(r=>r.sexo==='Femenino')],['Hombres',c(r=>r.sexo==='Masculino')],['Derivados',c(r=>r.derivado==='Sí'),'pink'],
+    ['PA promedio',avg('pas')+'/'+avg('pad')],['Glicemia promedio',avg('glic')],['SpO₂ promedio',avg('spo2',1)]];
+  $('#kpis').innerHTML=k.map(([l,v,cl])=>`<div class="kpi ${cl||''}"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
+  $('#tabs').innerHTML=crossTab('Por grupo de edad y sexo biológico',['Femenino','Masculino'],r=>r.sexo)+
+    crossTab('Presión arterial',['Normal','Elevada','HTA etapa 1','HTA etapa 2','Severa'],r=>clPA(r.pas,r.pad))+
+    crossTab('Glicemia',['Normal','Alterada','Sobre rango','Hipoglicemia'],r=>clGL(r.glic,r.momento))+
+    crossTab('Saturación',['Normal','Bajo lo normal','Bajo','Muy bajo'],r=>clSP(r.spo2))}
+
+/* export */
+function saveFile(name,text){const u=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
+function csv(){const H=['Fecha registro','Hora','Día','Lugar','Edad','Grupo de edad','Sexo biológico','Diagnóstico previo','PA sistólica','PA diastólica','Pulso','Clasificación PA','Glicemia','Momento glicemia','Clasificación glicemia','SpO2','Clasificación SpO2','Derivado','Observaciones','Registró'];
+  const q=v=>{const s=String(v??'');return /[;"\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+  const L=[...rows].reverse().map(r=>[r.creado?r.creado.slice(0,10):'',hora(r.creado),r.fecha,r.lugar,r.edad,grupo(r.edad),r.sexo,r.dx,r.pas,r.pad,r.pulso,clPA(r.pas,r.pad),r.glic,r.momento,clGL(r.glic,r.momento),r.spo2,clSP(r.spo2),r.derivado,r.obs,r.volNombre||''].map(q).join(';'));
+  return '﻿'+[H.join(';'),...L].join('\r\n')}
+$('#dl').addEventListener('click',async()=>{const m=$('#dlmsg');m.textContent='';
+  if(!rows.length){m.textContent='No hay datos todavía.';return}
+  try{saveFile('mediciones_carpa_2026.csv',csv());m.textContent='Archivo descargado.'}catch(e){m.textContent='No se pudo descargar; usa «Copiar datos».'}});
+$('#dla').addEventListener('click',async()=>{const m=$('#dlmsg');const q=v=>{const s=String(v??'');return /[;"\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+  const L=['Grupo;Nombre;Lugar;Inscrito para;Lunes 30/11;Martes 01/12'];for(const G of Object.values(GMAP))for(const [id,n,l,d,x] of people(G)){const a=att[id]||{};L.push([x&&x.inst?G+' ('+x.inst+')':G,n+(x?' (nuevo)':''),l,d,a.lunes?'Presente':'',a.martes?'Presente':''].map(q).join(';'))}
+  try{saveFile('asistencia_carpa_2026.csv','\ufeff'+L.join('\r\n'));m.textContent='Archivo descargado.'}catch(e){m.textContent='No se pudo descargar.'}});
+$('#cp').addEventListener('click',async()=>{const m=$('#dlmsg');try{await navigator.clipboard.writeText(csv().slice(1).replace(/;/g,'\t'));m.textContent='Copiado: pégalo en Excel o Sheets.'}catch(e){m.textContent='No se pudo copiar.'}});
+
+
+/* asistencia */
+const ROSTER=JSON.parse($('#roster').textContent);const GMAP={'U. de La Frontera':'Universidad de La Frontera','U. Autónoma':'Universidad Autónoma','U. Católica de Temuco':'Universidad Católica de Temuco','Profesionales':'Profesionales','Colegio QF':'Colegio QF','Otra institución':'Otra institución'};
+let att={},extra=[];
+const norm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim();
+const people=g=>[...((ROSTER.find(x=>x.g===g)||{p:[]}).p),...extra.filter(x=>x.grupo===g).map(x=>['x-'+x.id,x.nombre,x.lugar,x.dias,x])];
+function renderAtt(){if(typeof showMe==='function'&&me)showMe();const G=GMAP[state.grupo],all=people(G),q=norm($('#q').value);
+  const list=all.filter(p=>!q||norm(p[1]).includes(q));
+  $('#attlist').innerHTML=list.map(([id,n,l,d,x])=>{const a=att[id]||{};return `<div class="att"><div>${esc(n)}${x?' <span class="badge warn">Nuevo</span>':''}<small>${esc(l)} · ${esc(d)}${x&&x.inst?' · '+esc(x.inst):''}${x&&canWrite?` · <button class="btn small danger" data-delins="${esc(x.id)}" style="min-height:28px">Quitar</button>`:''}</small></div>
+  <button class="tick" data-att="${esc(id)}" data-day="lunes" aria-pressed="${!!a.lunes}" aria-label="Lunes ${esc(n)}">${a.lunes?'✓':'L'}</button>
+  <button class="tick" data-att="${esc(id)}" data-day="martes" aria-pressed="${!!a.martes}" aria-label="Martes ${esc(n)}">${a.martes?'✓':'M'}</button></div>`}).join('')||'<div class="empty">Sin resultados.</div>';
+  const L=all.filter(p=>(att[p[0]]||{}).lunes).length,M=all.filter(p=>(att[p[0]]||{}).martes).length;
+  $('#attcount').textContent=`${all.length} ${all.length===1?"inscrito":"inscritos"} · presentes lunes ${L} · martes ${M}`}
+$('#nadd').addEventListener('click',async()=>{const m=$('#nmsg'),n=$('#nn').value.trim().replace(/\s+/g,' ');
+  if(!db||!canWrite){m.textContent='No tienes permiso para inscribir.';return}
+  if(n.length<3){m.textContent='Escribe el nombre completo.';return}
+  if(!state.ng||!state.nl||!state.nd){m.textContent='Elige institución, lugar y días.';return}
+  const inst=state.ng==='Otra institución'?$('#no').value.trim().slice(0,80):'';if(state.ng==='Otra institución'&&!inst){m.textContent='Escribe la institución.';return}
+  const dup=ROSTER.concat([{p:extra.map(x=>['',x.nombre])}]).some(g=>g.p.some(p=>norm(p[1])===norm(n)));if(dup&&$('#nadd').dataset.c!=='1'){m.textContent='Ya hay alguien con ese nombre. Búscalo arriba, o presiona Inscribir otra vez para agregarlo igual.';$('#nadd').dataset.c='1';return}
+  $('#nadd').dataset.c='';$('#nadd').disabled=true;
+  try{const ref=await db.collection('inscritos').add({nombre:n.slice(0,120),grupo:GMAP[state.ng],inst,lugar:state.nl,dias:state.nd,creado:new Date().toISOString()});
+    m.textContent='Inscrito. Ya aparece en la lista para marcar asistencia.';
+    if(pendingSelf&&ref&&ref.id){pendingSelf=false;me={id:'x-'+ref.id,name:n.slice(0,120)};try{localStorage.setItem('carpa-yo',JSON.stringify(me))}catch(e){}const ok=await markSelf(me.id);showMe();location.hash='#registrar';$('#msg').textContent=ok?`Hola, ${n.split(' ')[0]}. Quedaste inscrito y con asistencia marcada.`:'Quedaste inscrito; marca tu asistencia en la pestaña Asistencia.'}state.grupo=state.ng;document.querySelectorAll('.seg[data-k=grupo]').forEach(drawSeg);
+    $('#nn').value='';$('#no').value='';Object.assign(state,{ng:null,nl:null,nd:null});document.querySelectorAll('#newbox .seg').forEach(drawSeg);$('#nof').hidden=true;$('#q').value=n;renderAtt()}
+  catch(e){m.textContent='No se pudo inscribir. Intenta de nuevo.'}finally{$('#nadd').disabled=false}});
+document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-delins]');if(!b||!db)return;
+  if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='¿Seguro?';setTimeout(()=>{if(b.isConnected){b.dataset.c='';b.textContent='Quitar'}},4000);return}
+  b.disabled=true;try{await db.collection('inscritos').doc(b.dataset.delins).update({anulado:true})}catch(e){b.disabled=false;b.textContent='Error'}});
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-jump]');if(b){const t=document.getElementById(b.dataset.jump);if(t)t.scrollIntoView({behavior:'smooth'})}});
+$('#q').addEventListener('input',renderAtt);
+const busy=new Set();
+document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-att]');if(!b)return;const id=b.dataset.att,day=b.dataset.day;
+  if(!db||!canWrite){$('#attcount').textContent='No tienes permiso para marcar asistencia.';return}
+  if(busy.has(id))return;busy.add(id);const cur={lunes:false,martes:false,...(att[id]||{})};cur[day]=!cur[day];
+  att[id]=cur;renderAtt();
+  try{await db.collection('asistencia').doc(id).set({lunes:!!cur.lunes,martes:!!cur.martes,t:new Date().toISOString()})}
+  catch(e){cur[day]=!cur[day];att[id]=cur;renderAtt();$('#attcount').textContent='No se pudo guardar la asistencia.'}
+  finally{busy.delete(id)}});
+
+/* identificación del voluntario */
+let me=null,pendingSelf=false;
+try{me=JSON.parse(localStorage.getItem('carpa-yo')||'null')}catch(e){}
+const dayKey=()=>state.fecha==='Martes 01/12'?'martes':'lunes';
+function allPeople(){return Object.values(GMAP).flatMap(g=>people(g).map(p=>[...p.slice(0,4),g]))}
+function showMe(){const ok=!!(me&&me.id);$('#checkin').hidden=ok;$('#me').hidden=!ok;$('#f').hidden=!ok;
+  if(ok){$('#me-n').textContent=me.name;const a=att[me.id]||{};$('#me-d').textContent=a[dayKey()]?'asistencia marcada '+state.fecha.split(' ')[0].toLowerCase():'sin asistencia '+state.fecha.split(' ')[0].toLowerCase()}}
+function renderCI(){const q=norm($('#ci-q').value);const box=$('#ci-list');
+  if(q.length<2){box.innerHTML='';return}
+  const hits=allPeople().filter(p=>norm(p[1]).includes(q)).slice(0,15);
+  box.innerHTML=hits.map(([id,n,l,d,g])=>`<button type="button" class="pick" data-ci="${esc(id)}" data-n="${esc(n)}"><span>${esc(n)}<br><small>${esc(g)} · ${esc(l)}</small></span><span aria-hidden="true">→</span></button>`).join('')||'<p class="note">No aparece nadie con ese nombre. Usa «No estoy en la lista».</p>'}
+$('#ci-q').addEventListener('input',renderCI);
+async function markSelf(id){const k=dayKey();const cur={lunes:false,martes:false,...(att[id]||{})};if(cur[k])return true;cur[k]=true;att[id]=cur;renderAtt();
+  try{await db.collection('asistencia').doc(id).set({lunes:!!cur.lunes,martes:!!cur.martes,t:new Date().toISOString()});return true}catch(e){cur[k]=false;att[id]=cur;renderAtt();return false}}
+document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-ci]');if(!b)return;const m=$('#ci-msg');
+  if(!db||!canWrite){m.textContent='No tienes permiso para guardar. Pide al organizador acceso de edición.';return}
+  b.disabled=true;me={id:b.dataset.ci,name:b.dataset.n};try{localStorage.setItem('carpa-yo',JSON.stringify(me))}catch(e){}
+  const ok=await markSelf(me.id);$('#ci-q').value='';renderCI();showMe();
+  $('#msg').textContent=ok?`Hola, ${me.name.split(' ')[0]}. Tu asistencia del ${state.fecha.split(' ')[0].toLowerCase()} quedó marcada.`:'Te identificaste, pero no se pudo marcar la asistencia. Márcala en la pestaña Asistencia.'});
+$('#me-x').addEventListener('click',()=>{me=null;try{localStorage.removeItem('carpa-yo')}catch(e){}$('#msg').textContent='';showMe();$('#ci-q').focus()});
+$('#ci-new').addEventListener('click',()=>{pendingSelf=true;location.hash='#asistencia';$('#newbox').open=true;setTimeout(()=>$('#nn').focus(),50);$('#nmsg').textContent='Inscríbete aquí; quedarás identificado al terminar.'});
+
+/* routing */
+function route(){const v=['registrar','registros','resumen','asistencia','material'].includes(location.hash.slice(1))?location.hash.slice(1):'registrar';
+  document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!=='v-'+v);
+  document.querySelectorAll('nav a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})}
+addEventListener('hashchange',route);route();
+
+function renderAll(){$('#count').textContent=rows.length+(rows.length===1?' medición':' mediciones');renderList();renderSummary()}
+renderAll();live();renderAtt();showMe();
+
+
+(()=>{
+  const ban=$('#banner');
+  const firebaseConfig={apiKey:"AIzaSyDE4R9C3zY7uhKz4T8qezrJMtcN8XWdgFk",authDomain:"carpa-farmaceutica.firebaseapp.com",projectId:"carpa-farmaceutica",storageBucket:"carpa-farmaceutica.firebasestorage.app",messagingSenderId:"1038979559446",appId:"1:1038979559446:web:778760706d6c68395e0537"};
+  let fdb;
+  try{const app=initializeApp(firebaseConfig);
+    try{fdb=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}catch(e){fdb=initializeFirestore(app,{})}}
+  catch(e){ban.textContent='No se pudo iniciar la base de datos.';$('#count').textContent='sin conexión';return}
+  /* write resolves when the server confirms; offline it stays queued, so stop waiting after 3 s */
+  const wait=p=>new Promise((res,rej)=>{let done=false;const t=setTimeout(()=>{if(!done){done=true;res({pending:true})}},3000);p.then(()=>{if(!done){done=true;clearTimeout(t);res({pending:false})}},e=>{if(!done){done=true;clearTimeout(t);rej(e)}else console.warn(e)})});
+  db={collection:c=>{const col=collection(fdb,c);return{
+    add:async d=>{const r=doc(col);const w=await wait(setDoc(r,d));return{id:r.id,pending:w.pending}},
+    doc:id=>({set:d=>wait(setDoc(doc(fdb,c,id),d)),update:d=>wait(updateDoc(doc(fdb,c,id),d))}),
+    orderBy:(f,dir)=>({onSnapshot:(n,e)=>onSnapshot(query(col,orderBy(f,dir)),{includeMetadataChanges:true},n,e)}),
+    onSnapshot:(n,e)=>onSnapshot(col,n,e)}}};
+  $('#dl').hidden=false;$('#dla').hidden=false;
+  let t=setTimeout(()=>{ban.textContent='Aún no se pueden cargar los datos. Revisa tu conexión; lo que guardes se enviará apenas haya señal.'},10000);
+  db.collection('mediciones').orderBy('creado','desc').onSnapshot(snap=>{
+    if(!snap.metadata.fromCache){clearTimeout(t);if(ban.textContent.startsWith('Aún'))ban.textContent=''}
+    rows=snap.docs.map(d=>({id:d.id,...d.data()})).filter(r=>!r.anulado);renderAll()},
+    e=>{clearTimeout(t);ban.textContent=e&&e.code==='permission-denied'?'La base de datos no permite leer: revisa las reglas de Firestore.':'Se perdió la conexión con la base de datos. Recarga la página.'});
+  db.collection('inscritos').onSnapshot(snap=>{extra=snap.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x&&x.nombre&&!x.anulado&&GMAP[Object.keys(GMAP).find(k=>GMAP[k]===x.grupo)]);renderAtt()},()=>{});
+  db.collection('asistencia').onSnapshot(snap=>{const n={};snap.docs.forEach(d=>{n[d.id]=d.data()});for(const id of busy)if(att[id])n[id]=att[id];att=n;renderAtt()},()=>{});
+})();
+}
+</script>
+</body>
+</html>

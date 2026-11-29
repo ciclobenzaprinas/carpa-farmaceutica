@@ -1,0 +1,48 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Mediciones: cualquiera con la app puede leer y agregar.
+    // No se pueden borrar ni modificar desde la app; solo "anular".
+    match /mediciones/{id} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly([
+            'fecha','lugar','edad','sexo','dx','pas','pad','pulso','glic',
+            'momento','spo2','derivado','obs','vol','volNombre','creado'])
+        && request.resource.data.edad is number
+        && request.resource.data.edad >= 0 && request.resource.data.edad <= 120
+        && request.resource.data.sexo in ['Femenino','Masculino']
+        && request.resource.data.obs is string && request.resource.data.obs.size() <= 500
+        && request.resource.data.volNombre is string && request.resource.data.volNombre.size() <= 120;
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['anulado'])
+        && request.resource.data.anulado == true;
+      allow delete: if false;
+    }
+
+    // Asistencia de voluntarios: marcar y desmarcar Lunes / Martes.
+    match /asistencia/{id} {
+      allow read: if true;
+      allow create, update: if request.resource.data.keys().hasOnly(['lunes','martes','t'])
+        && request.resource.data.lunes is bool
+        && request.resource.data.martes is bool;
+      allow delete: if false;
+    }
+
+    // Inscripciones nuevas en el momento.
+    match /inscritos/{id} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['nombre','grupo','inst','lugar','dias','creado'])
+        && request.resource.data.nombre is string
+        && request.resource.data.nombre.size() >= 3 && request.resource.data.nombre.size() <= 120
+        && request.resource.data.inst is string && request.resource.data.inst.size() <= 80;
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['anulado'])
+        && request.resource.data.anulado == true;
+      allow delete: if false;
+    }
+
+    // Todo lo demás, cerrado.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
