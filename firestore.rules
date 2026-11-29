@@ -40,6 +40,36 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Encuesta "¿Cuánto nos conocen?": anónima. Se puede leer (para contar) y agregar.
+    match /encuesta_conocen/{id} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly([
+            'p1','p2','p2otro','p3','p4','p5','p6','fecha','lugar','volNombre','creado'])
+        && request.resource.data.p2otro is string && request.resource.data.p2otro.size() <= 200;
+      allow update, delete: if false;
+    }
+
+    // Encuesta de automedicación: anónima (sin nombre). Se puede leer y agregar.
+    match /encuesta_automedicacion/{id} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly([
+            'edad','educacion','sexo','zona','q1','q1det','q2','q2det','q3','q3det','q4','q4det',
+            'q5','q5det','fecha','lugar','volNombre','creado'])
+        && request.resource.data.edad is number
+        && request.resource.data.sexo in ['H','M','Prefiero no decir'];
+      allow update, delete: if false;
+    }
+
+    // Consentimientos (nombre + firma): se guardan aparte de las respuestas.
+    // Nadie puede leerlos desde la app; solo el organizador en la consola de Firebase.
+    match /consentimientos/{id} {
+      allow read: if false;
+      allow create: if request.resource.data.keys().hasOnly(['respuesta','nombre','firma','creado'])
+        && request.resource.data.nombre is string && request.resource.data.nombre.size() <= 120
+        && request.resource.data.firma is string && request.resource.data.firma.size() < 400000;
+      allow update, delete: if false;
+    }
+
     // Todo lo demás, cerrado.
     match /{document=**} {
       allow read, write: if false;
