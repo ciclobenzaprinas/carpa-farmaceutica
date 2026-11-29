@@ -83,6 +83,23 @@ tr.tot td{font-weight:800;border-top:2px solid var(--blue)}
 .pick{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;font:inherit;font-weight:700;min-height:52px;padding:8px 14px;margin-top:6px;border:1.5px solid var(--line);border-radius:12px;background:var(--field);color:var(--ink);cursor:pointer}
 .pick small{font-weight:400;color:var(--mute)}
 .pick:hover{border-color:var(--blue)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.scard{text-align:left;font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:18px;cursor:pointer;min-height:140px;display:flex;flex-direction:column;gap:6px}
+.scard:hover{border-color:var(--blue)}.scard b{font-family:Fredoka,Nunito,sans-serif;font-size:20px;line-height:1.15;color:light-dark(var(--deep),#fff)}.scard span{color:var(--mute);font-size:14px}
+.q{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:14px}
+.q>p{margin:0 0 10px;font-weight:700}
+.opt{display:flex;align-items:flex-start;gap:10px;padding:9px 10px;border-radius:10px;cursor:pointer;min-height:44px}
+.opt:hover{background:var(--bg)}.opt input{width:22px;height:22px;min-height:0;margin:1px 0 0;flex:none;accent-color:var(--blue)}
+.sub{margin:4px 0 8px 32px}.sub[hidden]{display:none}
+.decl{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.decl ul{padding-left:20px;margin:8px 0}.decl li{margin:6px 0}
+.sigwrap{position:relative;border:2px dashed var(--blue);border-radius:14px;background:#fff;height:180px;touch-action:none;margin-top:6px}
+.sigwrap canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:12px;touch-action:none;cursor:crosshair}
+.sighint{position:absolute;left:14px;bottom:10px;color:#9aa7b2;font-size:14px;pointer-events:none}
+.foot{font-size:13px;color:var(--mute);text-align:center;margin-top:14px}
+.backlink{font:inherit;font-weight:700;background:none;border:0;color:var(--emd);cursor:pointer;padding:8px 0;min-height:44px}
+.done{text-align:center;padding:36px 16px;background:var(--card);border-radius:18px;border:1px solid var(--line)}
+.done b{display:block;font-family:Fredoka,Nunito,sans-serif;font-size:26px;color:var(--green);margin-bottom:6px}
 .empty{padding:28px;text-align:center;color:var(--mute);background:var(--card);border-radius:14px}
 [hidden]{display:none!important}
 @media(max-width:600px){table{font-size:13px}.top{gap:12px}header p{font-size:13px}}
@@ -97,6 +114,7 @@ tr.tot td{font-weight:800;border-top:2px solid var(--blue)}
     <a href="#registros" data-v="registros">Registros</a>
     <a href="#resumen" data-v="resumen">Resumen</a>
     <a href="#asistencia" data-v="asistencia">Asistencia</a>
+    <a href="#encuestas" data-v="encuestas">Encuestas</a>
     <a href="#material" data-v="material">Material</a>
   </nav></div>
 </header>
@@ -183,6 +201,63 @@ tr.tot td{font-weight:800;border-top:2px solid var(--blue)}
     <div class="tools"><input class="search" id="q" placeholder="Buscar por nombre" autocomplete="off"><span class="note" id="attcount"></span></div>
     <div class="att" style="border-bottom:2px solid var(--ink)"><b>Nombre</b><b style="width:64px;text-align:center">Lun 30</b><b style="width:64px;text-align:center">Mar 01</b></div>
     <div id="attlist"></div>
+  </section>
+
+  <section id="v-encuestas" class="col" hidden>
+    <div id="s-home">
+      <p class="note" style="margin-top:0">Elige la encuesta para la persona que vas a encuestar.</p>
+      <div class="cards">
+        <button class="scard" data-survey="conocen" type="button"><b>¿Cuánto nos conocen?</b><span>6 preguntas sobre el rol del Químico Farmacéutico.</span><span class="badge" id="n-conocen" style="align-self:flex-start">0 respuestas</span></button>
+        <button class="scard" data-survey="automed" type="button"><b>Influencia de los medios de comunicación en la automedicación</b><span>Consentimiento informado con firma + encuesta.</span><span class="badge" id="n-automed" style="align-self:flex-start">0 respuestas</span></button>
+      </div>
+      <div class="tools" style="margin-top:18px"><button class="btn small" id="dl-conocen" type="button">Descargar «¿Cuánto nos conocen?» (CSV)</button><button class="btn small" id="dl-automed" type="button">Descargar «Automedicación» (CSV)</button><span class="note" id="s-dlmsg"></span></div>
+    </div>
+
+    <form id="f-conocen" hidden novalidate>
+      <button class="backlink" type="button" data-sback>← Volver a encuestas</button>
+      <h2 style="font-family:Fredoka,sans-serif;margin:0 0 4px">¿Cuánto nos conocen?</h2>
+      <p class="note" style="margin:0 0 14px">Carpa Farmacéutica 2026</p>
+      <div id="q-conocen"></div>
+      <button class="save" type="submit">Guardar respuestas</button>
+      <div class="msg" data-smsg></div>
+    </form>
+
+    <form id="f-automed" hidden novalidate>
+      <button class="backlink" type="button" data-sback>← Volver a encuestas</button>
+      <h2 style="font-family:Fredoka,sans-serif;margin:0 0 14px">Influencia de los medios de comunicación en la automedicación</h2>
+      <div id="a-step1">
+        <div class="decl">
+          <h3 style="margin:0 0 8px;text-decoration:underline">Consentimiento informado</h3>
+          <b>Declaro que:</b>
+          <ul>
+            <li>Se me explicó que este estudio consiste en responder una encuesta breve sobre automedicación.</li>
+            <li>Entiendo que mi participación es voluntaria, anónima y no implica riesgos.</li>
+            <li>Puedo solicitar que se borre mi respuesta en cualquier momento vía correo.</li>
+            <li>Mis respuestas serán usadas solo con fines académicos.</li>
+          </ul>
+          <fieldset style="margin:14px 0 10px"><label class="l" for="c-nombre">Nombre</label><input id="c-nombre" autocomplete="off" maxlength="120"></fieldset>
+          <label class="l">Firma</label>
+          <div class="sigwrap"><canvas id="sig"></canvas><span class="sighint" id="sighint">Firme aquí con el dedo</span></div>
+          <p style="margin:8px 0 0"><button class="btn small" id="sig-clear" type="button">Borrar firma</button></p>
+          <p class="foot">Investigador: Carlos Neira Ibacache – Presidente Col. QFyBQ Araucanía<br>Eliminación de datos: carlosneibacache@gmail.com</p>
+        </div>
+        <button class="save" id="a-next" type="button" style="margin-top:16px">Acepto, continuar a la encuesta</button>
+        <div class="msg" id="a-msg1"></div>
+      </div>
+      <div id="a-step2" hidden>
+        <div class="q"><p>Antecedentes</p>
+          <div class="row"><div><label class="l" for="a-edad">Edad</label><input id="a-edad" inputmode="numeric" autocomplete="off"></div>
+          <div><label class="l" for="a-edu">Nivel educacional alcanzado</label><input id="a-edu" autocomplete="off" maxlength="80"></div></div>
+          <p style="margin:14px 0 4px;font-weight:600">Sexo biológico</p><div data-rq="sexo" data-o="H|M|Prefiero no decir"></div>
+          <p style="margin:10px 0 4px;font-weight:600">Vive en</p><div data-rq="zona" data-o="Zona urbana|Zona rural"></div>
+        </div>
+        <div id="q-automed"></div>
+        <button class="save" type="submit">Guardar encuesta</button>
+        <div class="msg" data-smsg></div>
+      </div>
+    </form>
+
+    <div id="s-done" class="done" hidden><b>¡Gracias!</b><p>La respuesta quedó guardada.</p><button class="save" id="s-again" type="button" style="max-width:360px">Nueva encuesta</button><p><button class="backlink" type="button" data-sback>Volver a encuestas</button></p></div>
   </section>
 
   <section id="v-material" class="mat col" hidden>
@@ -425,11 +500,98 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-ci
 $('#me-x').addEventListener('click',()=>{me=null;try{localStorage.removeItem('carpa-yo')}catch(e){}$('#msg').textContent='';showMe();$('#ci-q').focus()});
 $('#ci-new').addEventListener('click',()=>{pendingSelf=true;location.hash='#asistencia';$('#newbox').open=true;setTimeout(()=>$('#nn').focus(),50);$('#nmsg').textContent='Inscríbete aquí; quedarás identificado al terminar.'});
 
+/* encuestas */
+const CONOCEN=[
+ {id:'p1',t:'1. ¿Conoce usted la diferencia entre un Químico Farmacéutico y otros trabajadores de farmacia, como los técnicos o auxiliares?',o:['Sí, conozco la diferencia.','No, no conozco la diferencia.','Algo sabía pero no estoy seguro.']},
+ {id:'p2',t:'2. ¿Cuál cree usted que es la función principal del Químico Farmacéutico?',o:['Vende medicamentos.','Es el Jefe de la Farmacia.','Repone la sala.','Dispensa medicamentos controlados.','No sé qué hace el Químico Farmacéutico.','Otro'],otro:'Otro'},
+ {id:'p3',t:'3. ¿Ha recibido alguna vez asesoría de un Químico Farmacéutico en relación a un medicamento?',o:['Sí, en varias ocasiones.','Sí, alguna vez.','No, nunca.','No lo sé / No recuerdo.']},
+ {id:'p4',t:'4. ¿Cuál considera que es la formación académica necesaria para ser un Químico Farmacéutico?',o:['Curso o capacitación.','Técnico nivel medio o superior.','Título universitario.']},
+ {id:'p5',t:'5. ¿Sabía usted que el Químico Farmacéutico está disponible de manera gratuita para realizar asesoramiento en salud mientras una farmacia se encuentre abierta?',o:['Sí.','No.']},
+ {id:'p6',t:'6. En su opinión, ¿qué tan importante es la labor de un Químico Farmacéutico en el cuidado de la salud de la población?',o:['Muy importante.','Importante.','Poco importante.','No es importante.','No lo sé.']}];
+const AUTOMED=[
+ {id:'q1',t:'1. ¿Conoce el concepto de automedicación?',o:['Sí','No']},
+ {id:'q2',t:'2. ¿Usted se ha automedicado?',o:['Sí','No'],det:{when:'Sí',label:'¿Con qué se automedicó y para qué?'}},
+ {id:'q3',t:'3. ¿Usted ha recomendado medicamentos a otra persona?',o:['Sí','No'],det:{when:'Sí',label:'¿Qué recomendó y para qué?'}},
+ {id:'q4',t:'4. ¿Ha experimentado un efecto secundario al automedicarse?',o:['Sí','No'],det:{when:'Sí',label:'Indique cuál'}},
+ {id:'q5',t:'5. ¿Con qué ha podido tomar la decisión de automedicarse? (puede marcar varias)',multi:true,o:[
+   ['redes','Redes sociales (TikTok, FB, IG, etc.)','Indique cuál'],['tv','Televisión (comerciales, matinales, etc.)'],['radio','Radio'],
+   ['plataforma','Plataforma médica (PubMed, UpToDate, etc.)'],['terceros','Recomendación de terceros (no prof. de salud)','¿Quién?'],
+   ['prof','Recomendación de un prof. de salud','¿Quién?'],['previo','Conocimiento previo'],['google','Búsqueda rápida en Google'],['ia','Inteligencia artificial (ChatGPT, Gemini, Perplexity, etc.)']]}];
+const qHTML=(qs,pre)=>qs.map(q=>{
+  if(q.multi)return `<div class="q"><p>${esc(q.t)}</p>${q.o.map(([k,l,d])=>`<label class="opt"><input type="checkbox" name="${pre}${q.id}" value="${k}" data-sub="${d?pre+q.id+'-'+k:''}"><span>${esc(l)}</span></label>${d?`<div class="sub" id="${pre}${q.id}-${k}" hidden><input placeholder="${esc(d)}" maxlength="120" data-det="${k}"></div>`:''}`).join('')}</div>`;
+  return `<div class="q"><p>${esc(q.t)}</p>${q.o.map(o=>`<label class="opt"><input type="radio" name="${pre}${q.id}" value="${esc(o)}"><span>${esc(o)}</span></label>`).join('')}${q.otro||q.det?`<div class="sub" id="${pre}${q.id}-sub" hidden><input placeholder="${esc(q.otro?'¿Cuál?':q.det.label)}" maxlength="200"></div>`:''}</div>`}).join('');
+$('#q-conocen').innerHTML=qHTML(CONOCEN,'c_');$('#q-automed').innerHTML=qHTML(AUTOMED,'a_');
+document.querySelectorAll('[data-rq]').forEach(el=>{el.innerHTML=el.dataset.o.split('|').map(o=>`<label class="opt"><input type="radio" name="a_${el.dataset.rq}" value="${esc(o)}"><span>${esc(o)}</span></label>`).join('')});
+document.addEventListener('change',ev=>{const i=ev.target;if(!i.name)return;
+  if(i.type==='checkbox'&&i.dataset.sub){const d=document.getElementById(i.dataset.sub);if(d)d.hidden=!i.checked}
+  if(i.type==='radio'){const id=i.name.slice(2),pre=i.name.slice(0,2);const q=[...CONOCEN,...AUTOMED].find(x=>x.id===id);const sub=document.getElementById(i.name+'-sub');
+    if(q&&sub)sub.hidden=!(q.otro?i.value===q.otro:q.det&&i.value===q.det.when)}});
+const radio=n=>{const r=document.querySelector(`input[name="${n}"]:checked`);return r?r.value:''};
+const subv=n=>{const d=document.getElementById(n+'-sub');return d&&!d.hidden?d.querySelector('input').value.trim():''};
+let curS=null;
+function showS(which){curS=which;$('#s-home').hidden=!!which;$('#f-conocen').hidden=which!=='conocen';$('#f-automed').hidden=which!=='automed';$('#s-done').hidden=which!=='done';scrollTo(0,0)}
+function resetS(){['#f-conocen','#f-automed'].forEach(f=>{$(f).reset();$(f).querySelectorAll('.sub').forEach(x=>x.hidden=true);$(f).querySelectorAll('[data-smsg]').forEach(m=>m.textContent='')});
+  $('#a-step1').hidden=false;$('#a-step2').hidden=true;$('#a-msg1').textContent='';sigClear()}
+document.addEventListener('click',ev=>{const c=ev.target.closest('[data-survey]');if(c){resetS();showS(c.dataset.survey)}
+  if(ev.target.closest('[data-sback]')){resetS();showS(null)}});
+$('#s-again').addEventListener('click',()=>{const w=lastS;resetS();showS(w)});
+let lastS='conocen';
+
+/* firma */
+const cv=$('#sig'),cx=cv.getContext('2d');let drawing=false,inked=false,last=null;
+function sizeSig(){const r=cv.getBoundingClientRect();if(!r.width)return;const dpr=Math.min(devicePixelRatio||1,2);cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);cx.setTransform(dpr,0,0,dpr,0,0);cx.lineWidth=2.4;cx.lineCap='round';cx.lineJoin='round';cx.strokeStyle='#14263a';inked=false;$('#sighint').hidden=false}
+function sigClear(){sizeSig()}
+const ptr=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+cv.addEventListener('pointerdown',e=>{e.preventDefault();if(!cv.width)sizeSig();drawing=true;last=ptr(e);cv.setPointerCapture(e.pointerId);cx.beginPath();cx.arc(last.x,last.y,1.1,0,7);cx.fillStyle='#14263a';cx.fill();inked=true;$('#sighint').hidden=true});
+cv.addEventListener('pointermove',e=>{if(!drawing)return;e.preventDefault();const p=ptr(e);cx.beginPath();cx.moveTo(last.x,last.y);cx.lineTo(p.x,p.y);cx.stroke();last=p});
+['pointerup','pointercancel','pointerleave'].forEach(t=>cv.addEventListener(t,()=>{drawing=false}));
+$('#sig-clear').addEventListener('click',sigClear);
+const roSig=new ResizeObserver(()=>{if(!inked)sizeSig()});roSig.observe(cv);
+function sigData(){const o=document.createElement('canvas');const w=600,h=Math.round(600*cv.height/cv.width)||200;o.width=w;o.height=h;const c=o.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,w,h);c.drawImage(cv,0,0,w,h);return o.toDataURL('image/png')}
+$('#a-next').addEventListener('click',()=>{const m=$('#a-msg1');const n=$('#c-nombre').value.trim();
+  if(n.length<3){m.textContent='Escriba su nombre.';return}if(!inked){m.textContent='Falta la firma.';return}
+  m.textContent='';$('#a-step1').hidden=true;$('#a-step2').hidden=false;scrollTo(0,0)});
+
+const meta=()=>({fecha:state.fecha,lugar:state.lugar||'',volNombre:me?me.name:'',creado:new Date().toISOString()});
+async function saveSurvey(form,col,data,extra){const m=form.querySelector('[data-smsg]');const btn=form.querySelector('button[type=submit]');
+  if(!db){m.textContent='Sin conexión con la base de datos.';return}
+  btn.disabled=true;try{const r=await db.collection(col).add({...data,...meta()});if(extra)await extra(r.id);
+    lastS=col==='encuesta_conocen'?'conocen':'automed';resetS();showS('done');$('#s-done p').textContent=r.pending?'Quedó guardada en el teléfono y se enviará sola cuando haya señal.':'La respuesta quedó guardada.'}
+  catch(e){m.textContent='No se pudo guardar. Intenta de nuevo.'}finally{btn.disabled=false}}
+$('#f-conocen').addEventListener('submit',ev=>{ev.preventDefault();const f=$('#f-conocen'),m=f.querySelector('[data-smsg]');
+  const d={};for(const q of CONOCEN){d[q.id]=radio('c_'+q.id)}d.p2otro=subv('c_p2').slice(0,200);
+  const miss=CONOCEN.filter(q=>!d[q.id]).map(q=>q.id.slice(1));if(miss.length){m.textContent='Faltan las preguntas: '+miss.join(', ')+'.';return}
+  saveSurvey(f,'encuesta_conocen',d)});
+$('#f-automed').addEventListener('submit',ev=>{ev.preventDefault();const f=$('#f-automed'),m=f.querySelector('[data-smsg]');
+  const edadT=$('#a-edad').value.trim();const edad=edadT===''?null:Number(edadT);
+  if(edad===null||!Number.isFinite(edad)||edad<0||edad>120){m.textContent='Revisa la edad.';return}
+  const d={edad,educacion:$('#a-edu').value.trim().slice(0,80),sexo:radio('a_sexo'),zona:radio('a_zona')};
+  for(const q of AUTOMED.filter(q=>!q.multi)){d[q.id]=radio('a_'+q.id);d[q.id+'det']=subv('a_'+q.id).slice(0,200)}
+  const sel=[...document.querySelectorAll('input[name=a_q5]:checked')].map(i=>i.value);d.q5=sel;d.q5det={};
+  for(const k of sel){const sub=document.getElementById('a_q5-'+k);if(sub)d.q5det[k]=sub.querySelector('input').value.trim().slice(0,120)}
+  const miss=[];if(!d.sexo)miss.push('sexo');if(!d.zona)miss.push('zona');['q1','q2','q3','q4'].forEach(k=>{if(!d[k])miss.push(k.slice(1))});
+  if(miss.length){m.textContent='Falta responder: '+miss.join(', ')+'.';return}
+  const nombre=$('#c-nombre').value.trim().slice(0,120),firma=sigData();
+  saveSurvey(f,'encuesta_automedicacion',d,id=>db.collection('consentimientos').add({respuesta:id,nombre,firma,creado:new Date().toISOString()}))});
+
+/* conteo y descarga */
+let sConocen=[],sAutomed=[];
+function renderSCount(){$('#n-conocen').textContent=sConocen.length+(sConocen.length===1?' respuesta':' respuestas');$('#n-automed').textContent=sAutomed.length+(sAutomed.length===1?' respuesta':' respuestas')}
+const q2=v=>{const s=String(v??'');return /[;"\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+$('#dl-conocen').addEventListener('click',()=>{if(!sConocen.length){$('#s-dlmsg').textContent='Aún no hay respuestas.';return}
+  const H=['Fecha registro','Hora','Día','Lugar','Encuestador',...CONOCEN.map(q=>'P'+q.id.slice(1)),'P2 otro'];
+  const L=[...sConocen].reverse().map(r=>[r.creado?r.creado.slice(0,10):'',hora(r.creado),r.fecha,r.lugar,r.volNombre,...CONOCEN.map(q=>r[q.id]),r.p2otro].map(q2).join(';'));
+  saveFile('encuesta_cuanto_nos_conocen.csv','﻿'+[H.join(';'),...L].join('\r\n'));$('#s-dlmsg').textContent='Archivo descargado.'});
+$('#dl-automed').addEventListener('click',()=>{if(!sAutomed.length){$('#s-dlmsg').textContent='Aún no hay respuestas.';return}
+  const o5=AUTOMED[4].o;const H=['Fecha registro','Hora','Día','Lugar','Encuestador','Edad','Sexo biológico','Vive en','Nivel educacional','P1','P2','P2 detalle','P3','P3 detalle','P4','P4 detalle',...o5.map(x=>'P5 '+x[1]),'P5 redes (cuál)','P5 terceros (quién)','P5 prof. salud (quién)'];
+  const L=[...sAutomed].reverse().map(r=>{const s5=Array.isArray(r.q5)?r.q5:[],dt=r.q5det||{};return [r.creado?r.creado.slice(0,10):'',hora(r.creado),r.fecha,r.lugar,r.volNombre,r.edad,r.sexo,r.zona,r.educacion,r.q1,r.q2,r.q2det,r.q3,r.q3det,r.q4,r.q4det,...o5.map(x=>s5.includes(x[0])?'Sí':''),dt.redes,dt.terceros,dt.prof].map(q2).join(';')});
+  saveFile('encuesta_automedicacion.csv','﻿'+[H.join(';'),...L].join('\r\n'));$('#s-dlmsg').textContent='Archivo descargado. Los consentimientos con firma se ven en la consola de Firebase.'});
+
 /* routing */
-function route(){const v=['registrar','registros','resumen','asistencia','material'].includes(location.hash.slice(1))?location.hash.slice(1):'registrar';
+function route(){const v=['registrar','registros','resumen','asistencia','encuestas','material'].includes(location.hash.slice(1))?location.hash.slice(1):'registrar';
   document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!=='v-'+v);
   document.querySelectorAll('nav a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})}
-addEventListener('hashchange',route);route();
+addEventListener('hashchange',()=>{route();if(location.hash==='#encuestas'&&!inked)requestAnimationFrame(sizeSig)});route();
 
 function renderAll(){$('#count').textContent=rows.length+(rows.length===1?' medición':' mediciones');renderList();renderSummary()}
 renderAll();live();renderAtt();showMe();
@@ -456,6 +618,8 @@ renderAll();live();renderAtt();showMe();
     rows=snap.docs.map(d=>({id:d.id,...d.data()})).filter(r=>!r.anulado);renderAll()},
     e=>{clearTimeout(t);ban.textContent=e&&e.code==='permission-denied'?'La base de datos no permite leer: revisa las reglas de Firestore.':'Se perdió la conexión con la base de datos. Recarga la página.'});
   db.collection('inscritos').onSnapshot(snap=>{extra=snap.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x&&x.nombre&&!x.anulado&&GMAP[Object.keys(GMAP).find(k=>GMAP[k]===x.grupo)]);renderAtt()},()=>{});
+  db.collection('encuesta_conocen').onSnapshot(sn=>{sConocen=sn.docs.map(d=>({id:d.id,...d.data()}));renderSCount()},()=>{});
+  db.collection('encuesta_automedicacion').onSnapshot(sn=>{sAutomed=sn.docs.map(d=>({id:d.id,...d.data()}));renderSCount()},()=>{});
   db.collection('asistencia').onSnapshot(snap=>{const n={};snap.docs.forEach(d=>{n[d.id]=d.data()});for(const id of busy)if(att[id])n[id]=att[id];att=n;renderAtt()},()=>{});
 })();
 }
