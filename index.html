@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0f1f30">
 <title>CarpAPP Farmacéutica 2026</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -12,20 +14,18 @@
    PICTURE: el logo de la carpa en la cabecera y el formulario mismo debajo.
    COLOUR and TYPE: azul carpa #1a7fe0, azul profundo #0f3a66, verde mortero #4fa52e, tinta #1f3540; Fredoka + Nunito.
    LAYOUT: cabecera blanca con logo, pestañas en banda azul con borde de toldo, una columna tranquila. */
-:root{color-scheme:light dark;--bg:light-dark(#f5f9fe,#0b1622);--ink:light-dark(#1f3540,#e6eef6);--mute:light-dark(#5a6d7a,#9fb2c3);
+:root{color-scheme:dark;--bg:light-dark(#f5f9fe,#0b1622);--ink:light-dark(#1f3540,#e6eef6);--mute:light-dark(#5a6d7a,#9fb2c3);
 --blue:#1a7fe0;--deep:#0f3a66;--green:#4fa52e;--em:#1a7fe0;--emd:light-dark(#0f5fb0,#7fb8f0);--pink:light-dark(#e4f3dc,#1d3a14);--line:light-dark(#d6e3f0,#22384d);--card:light-dark(#fff,#112233);--field:light-dark(#fff,#0e1c2b);
 --ok:light-dark(#dff2d6,#1f4a14);--warn:light-dark(#fff0c2,#4a3b0c);--bad:light-dark(#ffd9d6,#4d1a17)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,.kpi b,nav a,.save,legend,label.l{font-family:Fredoka,Nunito,system-ui,sans-serif}
 header{background:light-dark(#fff,#0f1f30);padding:14px max(5vw,16px) 0;position:relative;overflow:hidden;isolation:isolate}
-header::before{content:"";position:absolute;inset:0;z-index:-2;background:url(foto.jpg) center 35%/cover no-repeat;opacity:.32;filter:blur(1.2px) saturate(1.1);transform:scale(1.03)}
-:root[data-theme=dark] header::before{opacity:.22}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) header::before{opacity:.22}}
+header::before{content:"";position:absolute;inset:0;z-index:-2;background:url(foto.jpg) center 35%/cover no-repeat;opacity:.22;filter:blur(1.2px) saturate(1.1);transform:scale(1.03)}
 header::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,light-dark(rgba(255,255,255,.88),rgba(15,31,48,.88)) 0%,light-dark(rgba(255,255,255,.55),rgba(15,31,48,.55)) 55%,light-dark(rgba(255,255,255,.25),rgba(15,31,48,.3)) 100%)}
 .top{display:flex;align-items:center;gap:16px;max-width:1240px;margin:0 auto 12px}
-.logo{flex:none;width:clamp(96px,22vw,150px);height:auto;filter:drop-shadow(0 1px 2px rgba(255,255,255,.7))}
-:root[data-theme=dark] .logo{filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 0 6px rgba(255,255,255,.35))}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .logo{filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 0 6px rgba(255,255,255,.35))}}
+.logo{flex:none;width:clamp(96px,22vw,150px);height:auto;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 0 6px rgba(255,255,255,.35))}
 header h1{margin:0;font-size:clamp(20px,3.6vw,30px);line-height:1.05;font-weight:600;color:light-dark(var(--deep),#fff)}
 header p{margin:4px 0 0;font-size:15px;color:var(--mute)}
 .count{display:inline-block;margin-top:8px;background:var(--green);color:#fff;font-weight:800;font-size:14px;padding:3px 12px;border-radius:99px}
@@ -214,7 +214,6 @@ tr.tot td{font-weight:800;border-top:2px solid var(--blue)}
         <button class="scard" data-survey="conocen" type="button"><b>¿Cuánto nos conocen?</b><span>6 preguntas sobre el rol del Químico Farmacéutico.</span><span class="badge" id="n-conocen" style="align-self:flex-start">0 respuestas</span></button>
         <button class="scard" data-survey="automed" type="button"><b>Influencia de los medios de comunicación en la automedicación</b><span>Consentimiento informado con firma + encuesta.</span><span class="badge" id="n-automed" style="align-self:flex-start">0 respuestas</span></button>
       </div>
-      <div class="tools" style="margin-top:18px"><button class="btn small" id="dl-conocen" type="button">Descargar «¿Cuánto nos conocen?» (CSV)</button><button class="btn small" id="dl-automed" type="button">Descargar «Automedicación» (CSV)</button><span class="note" id="s-dlmsg"></span></div>
     </div>
 
     <form id="f-conocen" hidden novalidate>
@@ -581,15 +580,6 @@ $('#f-automed').addEventListener('submit',ev=>{ev.preventDefault();const f=$('#f
 /* conteo y descarga */
 let sConocen=[],sAutomed=[];
 function renderSCount(){$('#n-conocen').textContent=sConocen.length+(sConocen.length===1?' respuesta':' respuestas');$('#n-automed').textContent=sAutomed.length+(sAutomed.length===1?' respuesta':' respuestas')}
-const q2=v=>{const s=String(v??'');return /[;"\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
-$('#dl-conocen').addEventListener('click',()=>{if(!sConocen.length){$('#s-dlmsg').textContent='Aún no hay respuestas.';return}
-  const H=['Fecha registro','Hora','Día','Lugar','Encuestador',...CONOCEN.map(q=>'P'+q.id.slice(1)),'P2 otro'];
-  const L=[...sConocen].reverse().map(r=>[r.creado?r.creado.slice(0,10):'',hora(r.creado),r.fecha,r.lugar,r.volNombre,...CONOCEN.map(q=>r[q.id]),r.p2otro].map(q2).join(';'));
-  saveFile('encuesta_cuanto_nos_conocen.csv','﻿'+[H.join(';'),...L].join('\r\n'));$('#s-dlmsg').textContent='Archivo descargado.'});
-$('#dl-automed').addEventListener('click',()=>{if(!sAutomed.length){$('#s-dlmsg').textContent='Aún no hay respuestas.';return}
-  const o5=AUTOMED[4].o;const H=['Fecha registro','Hora','Día','Lugar','Encuestador','Edad','Sexo biológico','Vive en','Nivel educacional','P1','P2','P2 detalle','P3','P3 detalle','P4','P4 detalle',...o5.map(x=>'P5 '+x[1]),'P5 redes (cuál)','P5 terceros (quién)','P5 prof. salud (quién)'];
-  const L=[...sAutomed].reverse().map(r=>{const s5=Array.isArray(r.q5)?r.q5:[],dt=r.q5det||{};return [r.creado?r.creado.slice(0,10):'',hora(r.creado),r.fecha,r.lugar,r.volNombre,r.edad,r.sexo,r.zona,r.educacion,r.q1,r.q2,r.q2det,r.q3,r.q3det,r.q4,r.q4det,...o5.map(x=>s5.includes(x[0])?'Sí':''),dt.redes,dt.terceros,dt.prof].map(q2).join(';')});
-  saveFile('encuesta_automedicacion.csv','﻿'+[H.join(';'),...L].join('\r\n'));$('#s-dlmsg').textContent='Archivo descargado. Los consentimientos con firma se ven en la consola de Firebase.'});
 
 /* routing */
 function route(){const v=['registrar','registros','resumen','asistencia','encuestas','material'].includes(location.hash.slice(1))?location.hash.slice(1):'registrar';
