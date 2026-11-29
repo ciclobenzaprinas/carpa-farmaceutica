@@ -131,13 +131,13 @@ tr.tot td{font-weight:800;border-top:2px solid var(--blue)}
     <div class="box" id="checkin" hidden>
       <h2>¿Quién eres?</h2>
       <p class="note" style="margin-top:0"><b style="color:var(--ink)">Es necesario que marques tu asistencia antes de registrar a alguien.</b> Busca tu nombre para marcarla; así quedan firmadas las mediciones que registres.</p>
-      <fieldset><legend>Hoy es</legend><div class="seg" data-k="fecha" data-o="Lunes 30/11|Martes 01/12"></div></fieldset>
+      <fieldset><legend>¿Qué día estás marcando asistencia?</legend><div class="seg" data-k="fecha" data-o="Lunes 30/11|Martes 01/12"></div></fieldset>
       <input id="ci-q" placeholder="Escribe tu nombre o apellido" autocomplete="off">
       <div id="ci-list"></div>
       <p style="margin:14px 0 0"><button class="btn small" id="ci-new" type="button">No estoy en la lista</button></p>
       <div class="msg" id="ci-msg"></div>
     </div>
-    <div class="mebar" id="me" hidden><span>Registrando como <b id="me-n"></b> · <span id="me-d"></span></span><button class="btn small" id="me-x" type="button">Cambiar</button></div>
+    <div class="mebar" id="me" hidden><span id="me-t"><b id="me-n"></b> <span id="me-d"></span></span><button class="btn small" id="me-mark" type="button" hidden>Marcar asistencia</button><button class="btn small" id="me-x" type="button">Cambiar</button></div>
     <form id="f" novalidate hidden>
       <fieldset><legend>Fecha</legend><div class="seg" data-k="fecha" data-o="Lunes 30/11|Martes 01/12"></div></fieldset>
       <fieldset><legend>Lugar</legend><div class="seg" data-k="lugar" data-o="Temuco|Villarrica"></div></fieldset>
@@ -364,7 +364,7 @@ if(!state.fecha){const d=new Date();state.fecha=(d.getMonth()===11&&d.getDate()=
 function drawSeg(el){const k=el.dataset.k;el.innerHTML=el.dataset.o.split('|').map(o=>`<button type="button" aria-pressed="${state[k]===o}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}
 document.querySelectorAll('.seg').forEach(drawSeg);
 document.addEventListener('click',ev=>{const b=ev.target.closest('.seg button');if(!b)return;const el=b.parentElement,k=el.dataset.k,v=b.dataset.v;
-  state[k]=(state[k]===v&&!['fecha','lugar','filtro','derivado','grupo','ng','nl','nd'].includes(k))?null:v;document.querySelectorAll(`.seg[data-k="${k}"]`).forEach(drawSeg);if(k==='fecha')showMe();
+  state[k]=(state[k]===v&&!['fecha','lugar','filtro','derivado','grupo','ng','nl','nd'].includes(k))?null:v;document.querySelectorAll(`.seg[data-k="${k}"]`).forEach(drawSeg);if(k==='fecha'){showMe();renderCI()}
   if(k==='fecha'||k==='lugar'){try{localStorage.setItem('carpa-pref',JSON.stringify({fecha:state.fecha,lugar:state.lugar}))}catch(e){}}
   if(k==='filtro')renderList();if(k==='grupo')renderAtt();if(k==='ng')$('#nof').hidden=v!=='Otra institución';live()});
 
@@ -491,11 +491,12 @@ try{me=JSON.parse(localStorage.getItem('carpa-yo')||'null')}catch(e){}
 const dayKey=()=>state.fecha==='Martes 01/12'?'martes':'lunes';
 function allPeople(){return Object.values(GMAP).flatMap(g=>people(g).map(p=>[...p.slice(0,4),g]))}
 function showMe(){const ok=!!(me&&me.id);if(ok!==lastOk){lastOk=ok;placeNewbox();route()}$('#checkin').hidden=ok;$('#me').hidden=!ok;$('#f').hidden=!ok;
-  if(ok){$('#me-n').textContent=me.name;const a=att[me.id]||{};$('#me-d').textContent=a[dayKey()]?'asistencia marcada '+state.fecha.split(' ')[0].toLowerCase():'sin asistencia '+state.fecha.split(' ')[0].toLowerCase()}}
+  if(ok){$('#me-n').textContent=me.name;const a=att[me.id]||{};const dia=state.fecha.toLowerCase();const y=!!a[dayKey()];
+    $('#me-d').textContent=y?'marcó asistencia el '+dia+'.':'no ha marcado asistencia el '+dia+'.';$('#me-mark').hidden=y;$('#me-mark').textContent='Marcar asistencia del '+dia}}
 function renderCI(){const q=norm($('#ci-q').value);const box=$('#ci-list');
   if(q.length<2){box.innerHTML='';return}
   const hits=allPeople().filter(p=>norm(p[1]).includes(q)).slice(0,15);
-  box.innerHTML=hits.map(([id,n,l,d,g])=>`<button type="button" class="pick" data-ci="${esc(id)}" data-n="${esc(n)}"><span>${esc(n)}<br><small>${esc(g)} · ${esc(l)}</small></span><span aria-hidden="true">→</span></button>`).join('')||'<p class="note">No aparece nadie con ese nombre. Usa «No estoy en la lista».</p>'}
+  box.innerHTML=hits.map(([id,n,l,d,g])=>`<button type="button" class="pick" data-ci="${esc(id)}" data-n="${esc(n)}"><span>${esc(n)}<br><small>${esc(g)} · ${esc(l)}</small></span><small style="text-align:right;flex:none">Marcar<br>${esc(state.fecha)}</small></button>`).join('')||'<p class="note">No aparece nadie con ese nombre. Usa «No estoy en la lista».</p>'}
 $('#ci-q').addEventListener('input',renderCI);
 async function markSelf(id){const k=dayKey();const cur={lunes:false,martes:false,...(att[id]||{})};if(cur[k])return true;cur[k]=true;att[id]=cur;renderAtt();
   try{await db.collection('asistencia').doc(id).set({lunes:!!cur.lunes,martes:!!cur.martes,t:new Date().toISOString()});return true}catch(e){cur[k]=false;att[id]=cur;renderAtt();return false}}
@@ -503,7 +504,8 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-ci
   if(!db||!canWrite){m.textContent='No tienes permiso para guardar. Pide al organizador acceso de edición.';return}
   b.disabled=true;me={id:b.dataset.ci,name:b.dataset.n};try{localStorage.setItem('carpa-yo',JSON.stringify(me))}catch(e){}
   const ok=await markSelf(me.id);$('#ci-q').value='';renderCI();showMe();
-  $('#msg').textContent=ok?`Hola, ${me.name.split(' ')[0]}. Tu asistencia del ${state.fecha.split(' ')[0].toLowerCase()} quedó marcada.`:'Te identificaste, pero no se pudo marcar la asistencia. Márcala en la pestaña Asistencia.'});
+  $('#msg').textContent=ok?`Hola, ${me.name.split(' ')[0]}. Tu asistencia del ${state.fecha.toLowerCase()} quedó marcada.`:'Te identificaste, pero no se pudo marcar la asistencia. Márcala en la pestaña Asistencia.'});
+$('#me-mark').addEventListener('click',async()=>{if(!me)return;const b=$('#me-mark');b.disabled=true;const ok=await markSelf(me.id);b.disabled=false;showMe();$('#msg').textContent=ok?`Asistencia del ${state.fecha.toLowerCase()} marcada.`:'No se pudo marcar la asistencia. Intenta de nuevo.'});
 $('#me-x').addEventListener('click',()=>{me=null;try{localStorage.removeItem('carpa-yo')}catch(e){}$('#msg').textContent='';showMe();$('#ci-q').focus()});
 $('#ci-new').addEventListener('click',()=>{pendingSelf=true;placeNewbox();$('#newbox').open=true;setTimeout(()=>$('#nn').focus(),50);$('#nmsg').textContent='Inscríbete aquí; quedarás identificado al terminar.'});
 
