@@ -278,8 +278,8 @@ tr.tot td{font-weight:800;border-top:2px solid var(--blue)}
 <li><b>Toma completa:</b> si la persona la pide, son 3 tomas separadas por 3 minutos. Anotar las tres.</li>
 </ul>
 <h3>Valores de presión arterial</h3>
-<p>Desde los 13 años el valor normal es el mismo para todas las edades: menos de 120/80 mmHg.</p>
-<div class="scroll"><table><thead><tr><th>Categoría</th><th>Sistólica (mmHg)</th><th></th><th>Diastólica (mmHg)</th></tr></thead><tbody><tr><td>Normal</td><td>Menos de 120</td><td>y</td><td>Menos de 80</td></tr><tr><td>Elevada</td><td>120 a 129</td><td>y</td><td>Menos de 80</td></tr><tr><td>Hipertensión etapa 1</td><td>130 a 139</td><td>o</td><td>80 a 89</td></tr><tr><td>Hipertensión etapa 2</td><td>140 o más</td><td>o</td><td>90 o más</td></tr><tr><td>Hipertensión severa</td><td>Más de 180</td><td>y/o</td><td>Más de 120</td></tr></tbody></table></div>
+<p>Clasificación usada en Chile (MINSAL). En adultos, la presión óptima es menos de 120/80 mmHg y se considera normal hasta 129/84 mmHg.</p>
+<div class="scroll"><table><thead><tr><th>Categoría</th><th>Sistólica (mmHg)</th><th></th><th>Diastólica (mmHg)</th></tr></thead><tbody><tr><td>Óptima</td><td>Menos de 120</td><td>y</td><td>Menos de 80</td></tr><tr><td>Normal</td><td>120 a 129</td><td>y/o</td><td>80 a 84</td></tr><tr><td>Normal alta</td><td>130 a 139</td><td>y/o</td><td>85 a 89</td></tr><tr><td>HTA etapa 1</td><td>140 a 159</td><td>y/o</td><td>90 a 99</td></tr><tr><td>HTA etapa 2</td><td>160 a 179</td><td>y/o</td><td>100 a 109</td></tr><tr><td>HTA etapa 3</td><td>180 o más</td><td>y/o</td><td>110 o más</td></tr></tbody></table></div>
 <p>Si la sistólica y la diastólica caen en categorías distintas, se usa la categoría más alta. En Chile, el MINSAL diagnostica hipertensión desde 140/90 mmHg, y el diagnóstico requiere varias mediciones, no una sola toma en la carpa.</p>
 <h3>Qué hacer según el resultado</h3>
 <ul>
@@ -345,13 +345,13 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const GRUPOS=['Menor de 18','18 a 29','30 a 44','45 a 59','60 a 74','75 y más'];
 const grupo=e=>e==null?'':e<18?GRUPOS[0]:e<30?GRUPOS[1]:e<45?GRUPOS[2]:e<60?GRUPOS[3]:e<75?GRUPOS[4]:GRUPOS[5];
-const clPA=(s,d)=>s==null||d==null?'':(s>180||d>120)?'Severa':(s>=140||d>=90)?'HTA etapa 2':(s>=130||d>=80)?'HTA etapa 1':s>=120?'Elevada':'Normal';
+const clPA=(s,d)=>s==null||d==null?'':(s>=180||d>=110)?'HTA etapa 3':(s>=160||d>=100)?'HTA etapa 2':(s>=140||d>=90)?'HTA etapa 1':(s>=130||d>=85)?'Normal alta':(s>=120||d>=80)?'Normal':'Óptima';
 const clGL=(g,m)=>{if(g==null)return'';if(g<70)return'Hipoglicemia';
   if(m==='Ayunas')return g<100?'Normal':g<126?'Alterada':'Sobre rango';
   if(m==='2 h post comida')return g<140?'Normal':g<200?'Alterada':'Sobre rango';
   return g<200?'Normal':'Sobre rango'};
 const clSP=s=>s==null?'':s>=95?'Normal':s>=91?'Bajo lo normal':s>=89?'Bajo':'Muy bajo';
-const tone=c=>({'Normal':'ok','Elevada':'warn','HTA etapa 1':'warn','Alterada':'warn','Bajo lo normal':'warn'}[c]||(c?'bad':''));
+const tone=c=>({'Óptima':'ok','Normal':'ok','Normal alta':'warn','Alterada':'warn','Bajo lo normal':'warn'}[c]||(c?'bad':''));
 
 let db=null,uid=null,rows=[],canWrite=true;
 const state={fecha:null,lugar:null,sexo:null,dx:null,momento:null,derivado:'No',filtro:'Todos',grupo:'U. de La Frontera',ng:null,nl:null,nd:null};
@@ -424,7 +424,7 @@ function renderSummary(){const c=(f)=>rows.filter(f).length;
     ['PA promedio',avg('pas')+'/'+avg('pad')],['Glicemia promedio',avg('glic')],['SpO₂ promedio',avg('spo2',1)]];
   $('#kpis').innerHTML=k.map(([l,v,cl])=>`<div class="kpi ${cl||''}"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
   $('#tabs').innerHTML=crossTab('Por grupo de edad y sexo biológico',['Femenino','Masculino'],r=>r.sexo)+
-    crossTab('Presión arterial',['Normal','Elevada','HTA etapa 1','HTA etapa 2','Severa'],r=>clPA(r.pas,r.pad))+
+    crossTab('Presión arterial (MINSAL)',['Óptima','Normal','Normal alta','HTA etapa 1','HTA etapa 2','HTA etapa 3'],r=>clPA(r.pas,r.pad))+
     crossTab('Glicemia',['Normal','Alterada','Sobre rango','Hipoglicemia'],r=>clGL(r.glic,r.momento))+
     crossTab('Saturación',['Normal','Bajo lo normal','Bajo','Muy bajo'],r=>clSP(r.spo2))}
 
