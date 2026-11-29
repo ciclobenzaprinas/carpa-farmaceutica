@@ -19,7 +19,10 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,.kpi b,nav a,.save,legend,label.l{font-family:Fredoka,Nunito,system-ui,sans-serif}
-header{background:light-dark(#fff,#0f1f30);padding:14px max(5vw,16px) 0;position:relative}
+header{background:light-dark(#fff,#0f1f30);padding:14px max(5vw,16px) 0;position:relative;overflow:hidden;isolation:isolate}
+header::before{content:"";position:absolute;inset:0;z-index:-2;background:url(foto.jpg) center 35%/cover no-repeat;opacity:.32;filter:blur(1.2px) saturate(1.1);transform:scale(1.03)}
+:root[data-theme=dark] header::before{opacity:.22}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) header::before{opacity:.22}}
+header::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,light-dark(rgba(255,255,255,.88),rgba(15,31,48,.88)) 0%,light-dark(rgba(255,255,255,.55),rgba(15,31,48,.55)) 55%,light-dark(rgba(255,255,255,.25),rgba(15,31,48,.3)) 100%)}
 .top{display:flex;align-items:center;gap:16px;max-width:1240px;margin:0 auto 12px}
 .logo{flex:none;width:clamp(96px,22vw,150px);height:auto;background:#fff;border-radius:16px;padding:4px 6px}
 header h1{margin:0;font-size:clamp(20px,3.6vw,30px);line-height:1.05;font-weight:600;color:light-dark(var(--deep),#fff)}
