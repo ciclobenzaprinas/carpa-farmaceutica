@@ -134,6 +134,7 @@ tr.tot td{font-weight:800;border-top:2px solid var(--blue)}
       <fieldset><legend>¿Qué día estás marcando asistencia?</legend><div class="seg" data-k="fecha" data-o="Lunes 30/11|Martes 01/12"></div></fieldset>
       <input id="ci-q" placeholder="Escribe tu nombre o apellido" autocomplete="off">
       <div id="ci-list"></div>
+      <div id="ci-pin" class="q" hidden style="margin-top:12px"><p>Código de organizador</p><div class="row"><input id="ci-pin-in" type="password" inputmode="numeric" autocomplete="off" placeholder="Código"><button class="btn" id="ci-pin-go" type="button">Entrar</button></div><div class="err" id="ci-pin-err"></div></div>
       <p style="margin:14px 0 0"><button class="btn small" id="ci-new" type="button">No estoy en la lista</button></p>
       <div class="msg" id="ci-msg"></div>
     </div>
@@ -409,8 +410,8 @@ function renderList(){const tb=$('#tbl tbody');const list=rows.filter(r=>state.f
     return `<tr><td>${esc(hora(r.creado))}</td><td>${esc((r.fecha||'').split(' ')[0])}</td><td>${esc(r.lugar)}</td><td class="n">${esc(r.edad)}</td><td>${esc((r.sexo||'').slice(0,1))}</td>
     <td class="n">${r.pas!=null?esc(r.pas+'/'+r.pad):''}</td><td><span class="badge ${tone(pa)}">${esc(pa)}</span></td>
     <td class="n">${esc(r.glic??'')}</td><td><span class="badge ${tone(gl)}">${esc(gl)}</span></td><td class="n">${esc(r.spo2??'')}</td><td>${esc(r.derivado)}</td>
-    <td>${esc(r.volNombre||'')}</td><td>${canWrite?`<button class="btn small danger" data-del="${esc(r.id)}">Anular</button>`:''}</td></tr>`}).join('')}
-document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-del]');if(!b||!db)return;
+    <td>${esc(r.volNombre||'')}</td><td>${isAdmin()?`<button class="btn small danger" data-del="${esc(r.id)}">Anular</button>`:''}</td></tr>`}).join('')}
+document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-del]');if(!b||!db||!isAdmin())return;
   if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='¿Seguro?';setTimeout(()=>{if(b.isConnected){b.dataset.c='';b.textContent='Anular'}},4000);return}
   b.disabled=true;try{await db.collection('mediciones').doc(b.dataset.del).update({anulado:true})}catch(e){b.disabled=false;b.textContent='Error'}});
 
@@ -452,7 +453,7 @@ const norm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u03
 const people=g=>[...((ROSTER.find(x=>x.g===g)||{p:[]}).p),...extra.filter(x=>x.grupo===g).map(x=>['x-'+x.id,x.nombre,x.lugar,x.dias,x])];
 function renderAtt(){if(typeof showMe==='function'&&me)showMe();const G=GMAP[state.grupo],all=people(G),q=norm($('#q').value);
   const list=all.filter(p=>!q||norm(p[1]).includes(q));
-  $('#attlist').innerHTML=list.map(([id,n,l,d,x])=>{const a=att[id]||{};return `<div class="att"><div>${esc(n)}${x?' <span class="badge warn">Nuevo</span>':''}<small>${esc(l)} · ${esc(d)}${x&&x.inst?' · '+esc(x.inst):''}${x&&canWrite?` · <button class="btn small danger" data-delins="${esc(x.id)}" style="min-height:28px">Quitar</button>`:''}</small></div>
+  $('#attlist').innerHTML=list.map(([id,n,l,d,x])=>{const a=att[id]||{};return `<div class="att"><div>${esc(n)}${x?' <span class="badge warn">Nuevo</span>':''}<small>${esc(l)} · ${esc(d)}${x&&x.inst?' · '+esc(x.inst):''}${x&&isAdmin()?` · <button class="btn small danger" data-delins="${esc(x.id)}" style="min-height:28px">Quitar</button>`:''}</small></div>
   <button class="tick" data-att="${esc(id)}" data-day="lunes" aria-pressed="${!!a.lunes}" aria-label="Lunes ${esc(n)}">${a.lunes?'✓':'L'}</button>
   <button class="tick" data-att="${esc(id)}" data-day="martes" aria-pressed="${!!a.martes}" aria-label="Martes ${esc(n)}">${a.martes?'✓':'M'}</button></div>`}).join('')||'<div class="empty">Sin resultados.</div>';
   const L=all.filter(p=>(att[p[0]]||{}).lunes).length,M=all.filter(p=>(att[p[0]]||{}).martes).length;
@@ -469,7 +470,7 @@ $('#nadd').addEventListener('click',async()=>{const m=$('#nmsg'),n=$('#nn').valu
     if(pendingSelf&&ref&&ref.id){pendingSelf=false;me={id:'x-'+ref.id,name:n.slice(0,120)};try{localStorage.setItem('carpa-yo',JSON.stringify(me))}catch(e){}const ok=await markSelf(me.id);showMe();history.replaceState(null,'','#registrar');route();$('#msg').textContent=ok?`Hola, ${n.split(' ')[0]}. Quedaste inscrito y con asistencia marcada.`:'Quedaste inscrito; marca tu asistencia en la pestaña Asistencia.'}state.grupo=state.ng;document.querySelectorAll('.seg[data-k=grupo]').forEach(drawSeg);
     $('#nn').value='';$('#no').value='';Object.assign(state,{ng:null,nl:null,nd:null});document.querySelectorAll('#newbox .seg').forEach(drawSeg);$('#nof').hidden=true;$('#q').value=n;renderAtt()}
   catch(e){m.textContent='No se pudo inscribir. Intenta de nuevo.'}finally{$('#nadd').disabled=false}});
-document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-delins]');if(!b||!db)return;
+document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-delins]');if(!b||!db||!isAdmin())return;
   if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='¿Seguro?';setTimeout(()=>{if(b.isConnected){b.dataset.c='';b.textContent='Quitar'}},4000);return}
   b.disabled=true;try{await db.collection('inscritos').doc(b.dataset.delins).update({anulado:true})}catch(e){b.disabled=false;b.textContent='Error'}});
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-jump]');if(b){const t=document.getElementById(b.dataset.jump);if(t)t.scrollIntoView({behavior:'smooth'})}});
@@ -488,6 +489,10 @@ let me=null,pendingSelf=false,lastOk=null;
 const nbHome=document.createComment('newbox');$('#newbox').before(nbHome);
 function placeNewbox(){const nb=$('#newbox');if(me&&me.id){nbHome.after(nb);nb.open=false;nb.hidden=false;$('#ci-new').hidden=false}else{$('#ci-new').closest('p').after(nb);nb.hidden=!pendingSelf;$('#ci-new').hidden=pendingSelf}}
 try{me=JSON.parse(localStorage.getItem('carpa-yo')||'null')}catch(e){}
+const ADMIN_ID='cqf-002',ADMIN_HASH='24885649c6ff673d78fcfff4a5025c918f84a3709b03358c73bdf76539d6ebfa';
+if(me&&me.id===ADMIN_ID&&!me.admin)me=null;
+const isAdmin=()=>!!(me&&me.id===ADMIN_ID&&me.admin);
+async function checkPin(p){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('carpa2026:'+p));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')===ADMIN_HASH}catch(e){return false}}
 const dayKey=()=>state.fecha==='Martes 01/12'?'martes':'lunes';
 function allPeople(){return Object.values(GMAP).flatMap(g=>people(g).map(p=>[...p.slice(0,4),g]))}
 function showMe(){const ok=!!(me&&me.id);if(ok!==lastOk){lastOk=ok;placeNewbox();route()}$('#checkin').hidden=ok;$('#me').hidden=!ok;$('#f').hidden=!ok;
@@ -502,11 +507,16 @@ async function markSelf(id){const k=dayKey();const cur={lunes:false,martes:false
   try{await db.collection('asistencia').doc(id).set({lunes:!!cur.lunes,martes:!!cur.martes,t:new Date().toISOString()});return true}catch(e){cur[k]=false;att[id]=cur;renderAtt();return false}}
 document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-ci]');if(!b)return;const m=$('#ci-msg');
   if(!db||!canWrite){m.textContent='No tienes permiso para guardar. Pide al organizador acceso de edición.';return}
+  if(b.dataset.ci===ADMIN_ID){$('#ci-pin').hidden=false;$('#ci-pin-in').value='';$('#ci-pin-in').focus();m.textContent='';return}
   b.disabled=true;me={id:b.dataset.ci,name:b.dataset.n};try{localStorage.setItem('carpa-yo',JSON.stringify(me))}catch(e){}
   const ok=await markSelf(me.id);$('#ci-q').value='';renderCI();showMe();
   $('#msg').textContent=ok?`Hola, ${me.name.split(' ')[0]}. Tu asistencia del ${state.fecha.toLowerCase()} quedó marcada.`:'Te identificaste, pero no se pudo marcar la asistencia. Márcala en la pestaña Asistencia.'});
+async function adminEnter(){const e=$('#ci-pin-err');if(!(await checkPin($('#ci-pin-in').value.trim()))){e.textContent='Código incorrecto.';return}
+  e.textContent='';$('#ci-pin').hidden=true;me={id:ADMIN_ID,name:'Carlos Neira',admin:true};try{localStorage.setItem('carpa-yo',JSON.stringify(me))}catch(err){}
+  const ok=await markSelf(me.id);$('#ci-q').value='';renderCI();showMe();renderList();renderAtt();$('#msg').textContent=ok?`Hola, Carlos. Entraste como organizador; tu asistencia del ${state.fecha.toLowerCase()} quedó marcada.`:'Entraste como organizador.'}
+$('#ci-pin-go').addEventListener('click',adminEnter);$('#ci-pin-in').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();adminEnter()}});
 $('#me-mark').addEventListener('click',async()=>{if(!me)return;const b=$('#me-mark');b.disabled=true;const ok=await markSelf(me.id);b.disabled=false;showMe();$('#msg').textContent=ok?`Asistencia del ${state.fecha.toLowerCase()} marcada.`:'No se pudo marcar la asistencia. Intenta de nuevo.'});
-$('#me-x').addEventListener('click',()=>{me=null;try{localStorage.removeItem('carpa-yo')}catch(e){}$('#msg').textContent='';showMe();$('#ci-q').focus()});
+$('#me-x').addEventListener('click',()=>{me=null;try{localStorage.removeItem('carpa-yo')}catch(e){}$('#msg').textContent='';showMe();renderList();renderAtt();$('#ci-q').focus()});
 $('#ci-new').addEventListener('click',()=>{pendingSelf=true;placeNewbox();$('#newbox').open=true;setTimeout(()=>$('#nn').focus(),50);$('#nmsg').textContent='Inscríbete aquí; quedarás identificado al terminar.'});
 
 /* encuestas */
