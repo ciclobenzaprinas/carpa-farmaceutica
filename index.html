@@ -450,7 +450,7 @@ function renderAtt(){if(typeof showMe==='function'&&me)showMe();const G=GMAP[sta
   const list=all.filter(p=>!q||norm(p[1]).includes(q));
   $('#attlist').innerHTML=list.map(([id,n,l,d,x])=>{const a=att[id]||{};return `<div class="att"><div>${esc(n)}<small>${esc(l)} · ${esc(d)}${x&&x.inst?' · '+esc(x.inst):''}${x&&isAdmin()?` · <button class="btn small danger" data-delins="${esc(x.id)}" style="min-height:28px">Quitar</button>`:''}</small></div>
   <button class="tick" data-att="${esc(id)}" data-day="lunes" aria-pressed="${!!a.lunes}" aria-label="Lunes ${esc(n)}"${isAdmin()?'':' disabled title="La asistencia del lunes está cerrada"'}>${a.lunes?'✓':'L'}</button>
-  <button class="tick" data-att="${esc(id)}" data-day="martes" aria-pressed="${!!a.martes}" aria-label="Martes ${esc(n)}">${a.martes?'✓':'M'}</button></div>`}).join('')||'<div class="empty">Sin resultados.</div>';
+  <button class="tick" data-att="${esc(id)}" data-day="martes" aria-pressed="${!!a.martes}" aria-label="Martes ${esc(n)}"${isAdmin()||(me&&me.id===id)?'':' disabled title="Solo puedes marcar tu propia asistencia"'}>${a.martes?'✓':'M'}</button></div>`}).join('')||'<div class="empty">Sin resultados.</div>';
   const L=all.filter(p=>(att[p[0]]||{}).lunes).length,M=all.filter(p=>(att[p[0]]||{}).martes).length;
   $('#attcount').textContent=`${all.length} ${all.length===1?"inscrito":"inscritos"} · presentes lunes ${L} · martes ${M}`}
 $('#nadd').addEventListener('click',async()=>{const m=$('#nmsg'),n=$('#nn').value.trim().replace(/\s+/g,' ');
@@ -472,6 +472,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-jump]');
 $('#q').addEventListener('input',renderAtt);
 const busy=new Set();
 document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-att]');if(!b)return;const id=b.dataset.att,day=b.dataset.day;
+  if(!isAdmin()&&!(me&&me.id===id)){$('#attcount').textContent='Solo puedes marcar tu propia asistencia. El organizador puede corregir la de otros.';return}
   if(day==='lunes'&&!isAdmin()){$('#attcount').textContent='La asistencia del lunes está cerrada. Solo el organizador puede modificarla.';return}
   if(!db||!canWrite){$('#attcount').textContent='No tienes permiso para marcar asistencia.';return}
   if(busy.has(id))return;busy.add(id);const cur={lunes:false,martes:false,...(att[id]||{})};cur[day]=!cur[day];
