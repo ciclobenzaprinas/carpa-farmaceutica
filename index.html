@@ -85,6 +85,7 @@ tr.tot td{font-weight:800;border-top:2px solid var(--blue)}
 .att{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
 .att small{display:block;color:var(--mute);font-size:13px}
 .tick{font:inherit;font-weight:800;width:64px;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--mute);cursor:pointer}
+.tick:disabled{opacity:.45;cursor:not-allowed}
 .tick[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
 .search{max-width:360px}
 .mat h2{font-size:26px;margin:32px 0 6px;padding-top:12px;border-top:4px solid var(--green);color:light-dark(var(--deep),#fff)}.mat h3{margin:18px 0 6px}.mat ul{padding-left:20px}.mat table{margin:6px 0}.mat td{white-space:normal}.mat ol{padding-left:22px}.mat li{margin:4px 0}
@@ -137,7 +138,7 @@ footer.site img{width:40px;height:40px;flex:none}
     <div class="box" id="checkin" hidden>
       <h2>¿Quién eres?</h2>
       <p class="note" style="margin-top:0"><b style="color:var(--ink)">Es necesario que marques tu asistencia antes de registrar a alguien.</b> Busca tu nombre para marcarla; así quedan firmadas las mediciones que registres.</p>
-      <fieldset><legend>¿Qué día estás marcando asistencia?</legend><div class="seg" data-k="fecha" data-o="Lunes 30/11|Martes 01/12"></div></fieldset>
+      <fieldset><legend>¿Qué día estás marcando asistencia?</legend><div class="seg" data-k="fecha" data-o="Lunes 30/11|Martes 01/12"></div><p class="note" id="lun-cerrado" style="margin:6px 0 0">La jornada del lunes terminó: solo se marca asistencia del martes.</p></fieldset>
       <input id="ci-q" placeholder="Escribe tu nombre o apellido" autocomplete="off">
       <div id="ci-list"></div>
       <div id="ci-pin" class="q" hidden style="margin-top:12px"><p>Código de organizador</p><div class="row"><input id="ci-pin-in" type="password" inputmode="numeric" autocomplete="off" placeholder="Código"><button class="btn" id="ci-pin-go" type="button">Entrar</button></div><div class="err" id="ci-pin-err"></div></div>
@@ -448,7 +449,7 @@ const people=g=>[...((ROSTER.find(x=>x.g===g)||{p:[]}).p),...extra.filter(x=>x.g
 function renderAtt(){if(typeof showMe==='function'&&me)showMe();const G=GMAP[state.grupo],all=people(G),q=norm($('#q').value);
   const list=all.filter(p=>!q||norm(p[1]).includes(q));
   $('#attlist').innerHTML=list.map(([id,n,l,d,x])=>{const a=att[id]||{};return `<div class="att"><div>${esc(n)}<small>${esc(l)} · ${esc(d)}${x&&x.inst?' · '+esc(x.inst):''}${x&&isAdmin()?` · <button class="btn small danger" data-delins="${esc(x.id)}" style="min-height:28px">Quitar</button>`:''}</small></div>
-  <button class="tick" data-att="${esc(id)}" data-day="lunes" aria-pressed="${!!a.lunes}" aria-label="Lunes ${esc(n)}">${a.lunes?'✓':'L'}</button>
+  <button class="tick" data-att="${esc(id)}" data-day="lunes" aria-pressed="${!!a.lunes}" aria-label="Lunes ${esc(n)}"${isAdmin()?'':' disabled title="La asistencia del lunes está cerrada"'}>${a.lunes?'✓':'L'}</button>
   <button class="tick" data-att="${esc(id)}" data-day="martes" aria-pressed="${!!a.martes}" aria-label="Martes ${esc(n)}">${a.martes?'✓':'M'}</button></div>`}).join('')||'<div class="empty">Sin resultados.</div>';
   const L=all.filter(p=>(att[p[0]]||{}).lunes).length,M=all.filter(p=>(att[p[0]]||{}).martes).length;
   $('#attcount').textContent=`${all.length} ${all.length===1?"inscrito":"inscritos"} · presentes lunes ${L} · martes ${M}`}
@@ -471,6 +472,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-jump]');
 $('#q').addEventListener('input',renderAtt);
 const busy=new Set();
 document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-att]');if(!b)return;const id=b.dataset.att,day=b.dataset.day;
+  if(day==='lunes'&&!isAdmin()){$('#attcount').textContent='La asistencia del lunes está cerrada. Solo el organizador puede modificarla.';return}
   if(!db||!canWrite){$('#attcount').textContent='No tienes permiso para marcar asistencia.';return}
   if(busy.has(id))return;busy.add(id);const cur={lunes:false,martes:false,...(att[id]||{})};cur[day]=!cur[day];
   att[id]=cur;renderAtt();
@@ -489,7 +491,8 @@ const isAdmin=()=>!!(me&&me.id===ADMIN_ID&&me.admin);
 async function checkPin(p){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('carpa2026:'+p));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')===ADMIN_HASH}catch(e){return false}}
 const dayKey=()=>state.fecha==='Martes 01/12'?'martes':'lunes';
 function allPeople(){return Object.values(GMAP).flatMap(g=>people(g).map(p=>[...p.slice(0,4),g]))}
-function showMe(){const ok=!!(me&&me.id);if(ok!==lastOk){lastOk=ok;placeNewbox();route()}$('#checkin').hidden=ok;$('#me').hidden=!ok;$('#f').hidden=!ok;
+function enforceDay(){const adm=isAdmin();if(!adm)state.fecha='Martes 01/12';document.querySelectorAll('.seg[data-k=fecha]').forEach(el=>{el.dataset.o=adm?'Lunes 30/11|Martes 01/12':'Martes 01/12';drawSeg(el)});const n=$('#lun-cerrado');if(n)n.hidden=adm}
+function showMe(){const ok=!!(me&&me.id);if(ok!==lastOk){lastOk=ok;enforceDay();placeNewbox();route()}$('#checkin').hidden=ok;$('#me').hidden=!ok;$('#f').hidden=!ok;
   if(ok){$('#me-n').textContent=me.name;const a=att[me.id]||{};const dia=state.fecha.toLowerCase();const y=!!a[dayKey()];
     $('#me-d').textContent=y?'marcó asistencia el '+dia+'.':'no ha marcado asistencia el '+dia+'.';$('#me-mark').hidden=y;$('#me-mark').textContent='Marcar asistencia del '+dia}}
 function renderCI(){const q=norm($('#ci-q').value);const box=$('#ci-list');
@@ -531,19 +534,23 @@ const AUTOMED=[
    ['plataforma','Plataforma médica (PubMed, UpToDate, etc.)'],['terceros','Recomendación de terceros (no prof. de salud)','¿Quién?'],
    ['prof','Recomendación de un prof. de salud','¿Quién?'],['previo','Conocimiento previo'],['google','Búsqueda rápida en Google'],['ia','Inteligencia artificial (ChatGPT, Gemini, Perplexity, etc.)']]}];
 const qHTML=(qs,pre)=>qs.map(q=>{
-  if(q.multi)return `<div class="q"><p>${esc(q.t)}</p>${q.o.map(([k,l,d])=>`<label class="opt"><input type="checkbox" name="${pre}${q.id}" value="${k}" data-sub="${d?pre+q.id+'-'+k:''}"><span>${esc(l)}</span></label>${d?`<div class="sub" id="${pre}${q.id}-${k}" hidden><input placeholder="${esc(d)}" maxlength="120" data-det="${k}"></div>`:''}`).join('')}</div>`;
-  return `<div class="q"><p>${esc(q.t)}</p>${q.o.map(o=>`<label class="opt"><input type="radio" name="${pre}${q.id}" value="${esc(o)}"><span>${esc(o)}</span></label>`).join('')}${q.otro||q.det?`<div class="sub" id="${pre}${q.id}-sub" hidden><input placeholder="${esc(q.otro?'¿Cuál?':q.det.label)}" maxlength="200"></div>`:''}</div>`}).join('');
+  if(q.multi)return `<div class="q" data-qid="${pre}${q.id}"><p>${esc(q.t)}</p>${q.o.map(([k,l,d])=>`<label class="opt"><input type="checkbox" name="${pre}${q.id}" value="${k}" data-sub="${d?pre+q.id+'-'+k:''}"><span>${esc(l)}</span></label>${d?`<div class="sub" id="${pre}${q.id}-${k}" hidden><input placeholder="${esc(d)}" maxlength="120" data-det="${k}"></div>`:''}`).join('')}</div>`;
+  return `<div class="q" data-qid="${pre}${q.id}"><p>${esc(q.t)}</p>${q.o.map(o=>`<label class="opt"><input type="radio" name="${pre}${q.id}" value="${esc(o)}"><span>${esc(o)}</span></label>`).join('')}${q.otro||q.det?`<div class="sub" id="${pre}${q.id}-sub" hidden><input placeholder="${esc(q.otro?'¿Cuál?':q.det.label)}" maxlength="200"></div>`:''}</div>`}).join('');
 $('#q-conocen').innerHTML=qHTML(CONOCEN,'c_');$('#q-automed').innerHTML=qHTML(AUTOMED,'a_');
+$('[data-qid=a_q2]').insertAdjacentHTML('afterend','<div class="msg" id="a-fin" hidden>Como la persona no se automedica, la encuesta termina aquí. Presiona «Guardar encuesta».</div>');
+const noAuto=()=>radio('a_q2')==='No';
+function applySkip(){const no=noAuto();['a_q3','a_q4','a_q5'].forEach(id=>{const el=document.querySelector(`[data-qid=${id}]`);if(el)el.hidden=no});$('#a-fin').hidden=!no}
 document.querySelectorAll('[data-rq]').forEach(el=>{el.innerHTML=el.dataset.o.split('|').map(o=>`<label class="opt"><input type="radio" name="a_${el.dataset.rq}" value="${esc(o)}"><span>${esc(o)}</span></label>`).join('')});
 document.addEventListener('change',ev=>{const i=ev.target;if(!i.name)return;
   if(i.type==='checkbox'&&i.dataset.sub){const d=document.getElementById(i.dataset.sub);if(d)d.hidden=!i.checked}
+  if(i.name==='a_q2')applySkip();
   if(i.type==='radio'){const id=i.name.slice(2),pre=i.name.slice(0,2);const q=[...CONOCEN,...AUTOMED].find(x=>x.id===id);const sub=document.getElementById(i.name+'-sub');
     if(q&&sub)sub.hidden=!(q.otro?i.value===q.otro:q.det&&i.value===q.det.when)}});
 const radio=n=>{const r=document.querySelector(`input[name="${n}"]:checked`);return r?r.value:''};
 const subv=n=>{const d=document.getElementById(n+'-sub');return d&&!d.hidden?d.querySelector('input').value.trim():''};
 let curS=null;
 function showS(which){curS=which;$('#s-home').hidden=!!which;$('#f-conocen').hidden=which!=='conocen';$('#f-automed').hidden=which!=='automed';$('#s-done').hidden=which!=='done';scrollTo(0,0)}
-function resetS(){['#f-conocen','#f-automed'].forEach(f=>{$(f).reset();$(f).querySelectorAll('.sub').forEach(x=>x.hidden=true);$(f).querySelectorAll('[data-smsg]').forEach(m=>m.textContent='')});
+function resetS(){['#f-conocen','#f-automed'].forEach(f=>{$(f).reset();$(f).querySelectorAll('.sub').forEach(x=>x.hidden=true);$(f).querySelectorAll('.q').forEach(x=>x.hidden=false);if($('#a-fin'))$('#a-fin').hidden=true;$(f).querySelectorAll('[data-smsg]').forEach(m=>m.textContent='')});
   $('#a-step1').hidden=false;$('#a-step2').hidden=true;$('#a-msg1').textContent='';sigClear()}
 document.addEventListener('click',ev=>{const c=ev.target.closest('[data-survey]');if(c){resetS();showS(c.dataset.survey)}
   if(ev.target.closest('[data-sback]')){resetS();showS(null)}});
@@ -579,10 +586,11 @@ $('#f-automed').addEventListener('submit',ev=>{ev.preventDefault();const f=$('#f
   const edadT=$('#a-edad').value.trim();const edad=edadT===''?null:Number(edadT);
   if(edad===null||!Number.isFinite(edad)||edad<0||edad>120){m.textContent='Revisa la edad.';return}
   const d={edad,educacion:$('#a-edu').value.trim().slice(0,80),sexo:radio('a_sexo'),zona:radio('a_zona')};
-  for(const q of AUTOMED.filter(q=>!q.multi)){d[q.id]=radio('a_'+q.id);d[q.id+'det']=subv('a_'+q.id).slice(0,200)}
-  const sel=[...document.querySelectorAll('input[name=a_q5]:checked')].map(i=>i.value);d.q5=sel;d.q5det={};
+  const skip=noAuto();
+  for(const q of AUTOMED.filter(q=>!q.multi)){const off=skip&&['q3','q4'].includes(q.id);d[q.id]=off?'':radio('a_'+q.id);d[q.id+'det']=off?'':subv('a_'+q.id).slice(0,200)}
+  const sel=skip?[]:[...document.querySelectorAll('input[name=a_q5]:checked')].map(i=>i.value);d.q5=sel;d.q5det={};
   for(const k of sel){const sub=document.getElementById('a_q5-'+k);if(sub)d.q5det[k]=sub.querySelector('input').value.trim().slice(0,120)}
-  const miss=[];if(!d.sexo)miss.push('sexo');if(!d.zona)miss.push('zona');['q1','q2','q3','q4'].forEach(k=>{if(!d[k])miss.push(k.slice(1))});
+  const miss=[];if(!d.sexo)miss.push('sexo');if(!d.zona)miss.push('zona');(skip?['q1','q2']:['q1','q2','q3','q4']).forEach(k=>{if(!d[k])miss.push(k.slice(1))});
   if(miss.length){m.textContent='Falta responder: '+miss.join(', ')+'.';return}
   const nombre=$('#c-nombre').value.trim().slice(0,120),firma=sigData();
   saveSurvey(f,'encuesta_automedicacion',d,id=>db.collection('consentimientos').add({respuesta:id,nombre,firma,creado:new Date().toISOString()}))});
@@ -601,7 +609,7 @@ function route(){let v=['registrar','registros','resumen','asistencia','encuesta
 addEventListener('hashchange',()=>{route();if(location.hash==='#encuestas'&&!inked)requestAnimationFrame(sizeSig)});route();
 
 function renderAll(){$('#count').textContent=rows.length+(rows.length===1?' medición':' mediciones');renderList();renderSummary()}
-renderAll();live();renderAtt();showMe();
+enforceDay();renderAll();live();renderAtt();showMe();
 
 
 (()=>{
