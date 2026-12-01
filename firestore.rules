@@ -2,75 +2,15 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Mediciones: cualquiera con la app puede leer y agregar.
-    // No se pueden borrar ni modificar desde la app; solo "anular".
+    // Carpa Farmacéutica 2026 terminada: la app solo muestra el resumen.
+    // Las mediciones se pueden leer (para el resumen) pero nadie puede agregar ni cambiar nada.
     match /mediciones/{id} {
       allow read: if true;
-      allow create: if request.resource.data.keys().hasOnly([
-            'fecha','lugar','edad','sexo','dx','pas','pad','pulso','glic',
-            'momento','spo2','derivado','obs','vol','volNombre','creado'])
-        && request.resource.data.edad is number
-        && request.resource.data.edad >= 0 && request.resource.data.edad <= 120
-        && request.resource.data.sexo in ['Femenino','Masculino']
-        && request.resource.data.obs is string && request.resource.data.obs.size() <= 500
-        && request.resource.data.volNombre is string && request.resource.data.volNombre.size() <= 120;
-      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['anulado'])
-        && request.resource.data.anulado == true;
-      allow delete: if false;
+      allow write: if false;
     }
 
-    // Asistencia de voluntarios: marcar y desmarcar Lunes / Martes.
-    match /asistencia/{id} {
-      allow read: if true;
-      allow create, update: if request.resource.data.keys().hasOnly(['lunes','martes','t'])
-        && request.resource.data.lunes is bool
-        && request.resource.data.martes is bool;
-      allow delete: if false;
-    }
-
-    // Inscripciones nuevas en el momento.
-    match /inscritos/{id} {
-      allow read: if true;
-      allow create: if request.resource.data.keys().hasOnly(['nombre','grupo','inst','lugar','dias','creado'])
-        && request.resource.data.nombre is string
-        && request.resource.data.nombre.size() >= 3 && request.resource.data.nombre.size() <= 120
-        && request.resource.data.inst is string && request.resource.data.inst.size() <= 80;
-      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['anulado'])
-        && request.resource.data.anulado == true;
-      allow delete: if false;
-    }
-
-    // Encuesta "¿Cuánto nos conocen?": anónima. Se puede leer (para contar) y agregar.
-    match /encuesta_conocen/{id} {
-      allow read: if true;
-      allow create: if request.resource.data.keys().hasOnly([
-            'p1','p2','p2otro','p3','p4','p5','p6','fecha','lugar','volNombre','creado'])
-        && request.resource.data.p2otro is string && request.resource.data.p2otro.size() <= 200;
-      allow update, delete: if false;
-    }
-
-    // Encuesta de automedicación: anónima (sin nombre). Se puede leer y agregar.
-    match /encuesta_automedicacion/{id} {
-      allow read: if true;
-      allow create: if request.resource.data.keys().hasOnly([
-            'edad','educacion','sexo','zona','q1','q1det','q2','q2det','q3','q3det','q4','q4det',
-            'q5','q5det','fecha','lugar','volNombre','creado'])
-        && request.resource.data.edad is number
-        && request.resource.data.sexo in ['H','M','Prefiero no decir'];
-      allow update, delete: if false;
-    }
-
-    // Consentimientos (nombre + firma): se guardan aparte de las respuestas.
-    // Nadie puede leerlos desde la app; solo el organizador en la consola de Firebase.
-    match /consentimientos/{id} {
-      allow read: if false;
-      allow create: if request.resource.data.keys().hasOnly(['respuesta','nombre','firma','creado'])
-        && request.resource.data.nombre is string && request.resource.data.nombre.size() <= 120
-        && request.resource.data.firma is string && request.resource.data.firma.size() < 400000;
-      allow update, delete: if false;
-    }
-
-    // Todo lo demás, cerrado.
+    // Todo lo demás (asistencia, inscritos, encuestas, consentimientos), cerrado.
+    // Tú sigues viéndolo y descargándolo desde la consola de Firebase.
     match /{document=**} {
       allow read, write: if false;
     }

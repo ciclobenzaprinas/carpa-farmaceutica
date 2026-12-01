@@ -191,6 +191,7 @@ footer.site img{width:40px;height:40px;flex:none}
   </section>
 
   <section id="v-resumen" hidden>
+    <div class="mebar" style="border-left-color:var(--blue)"><span><b>La Carpa Farmacéutica 2026 terminó.</b> Gracias a todos los que participaron. Este es el resumen de las mediciones realizadas.</span></div>
     <div class="kpis" id="kpis"></div>
     <div class="grid2" id="tabs"></div>
   </section>
@@ -603,7 +604,9 @@ let sConocen=[],sAutomed=[];
 function renderSCount(){$('#n-conocen').textContent=sConocen.length+(sConocen.length===1?' respuesta':' respuestas');$('#n-automed').textContent=sAutomed.length+(sAutomed.length===1?' respuesta':' respuestas')}
 
 /* routing */
+const CERRADA=true;
 function route(){let v=['registrar','registros','resumen','asistencia','encuestas','material'].includes(location.hash.slice(1))?location.hash.slice(1):'registrar';
+  if(CERRADA){document.querySelectorAll('main>section').forEach(x=>x.hidden=x.id!=='v-resumen');document.querySelectorAll('nav a').forEach(a=>{a.hidden=a.dataset.v!=='resumen';a.classList.remove('lock');a.removeAttribute('aria-disabled');if(a.dataset.v==='resumen')a.setAttribute('aria-current','page')});return}
   const locked=!(me&&me.id);if(locked&&v!=='registrar'){v='registrar';$('#ci-msg').textContent='Marca tu asistencia para usar la app.'}
   document.querySelectorAll('nav a').forEach(a=>{const l=locked&&a.dataset.v!=='registrar';a.classList.toggle('lock',l);if(l)a.setAttribute('aria-disabled','true');else a.removeAttribute('aria-disabled')});
   document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!=='v-'+v);
