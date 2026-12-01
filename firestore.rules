@@ -3,14 +3,21 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     // Carpa Farmacéutica 2026 terminada: la app solo muestra el resumen.
-    // Las mediciones se pueden leer (para el resumen) pero nadie puede agregar ni cambiar nada.
+    // Mediciones y encuestas (anónimas) se pueden leer para el resumen; nadie puede escribir.
     match /mediciones/{id} {
       allow read: if true;
       allow write: if false;
     }
+    match /encuesta_conocen/{id} {
+      allow read: if true;
+      allow write: if false;
+    }
+    match /encuesta_automedicacion/{id} {
+      allow read: if true;
+      allow write: if false;
+    }
 
-    // Todo lo demás (asistencia, inscritos, encuestas, consentimientos), cerrado.
-    // Tú sigues viéndolo y descargándolo desde la consola de Firebase.
+    // Todo lo demás (asistencia, inscritos, consentimientos con nombre y firma), cerrado.
     match /{document=**} {
       allow read, write: if false;
     }

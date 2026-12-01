@@ -113,6 +113,14 @@ tr.tot td{font-weight:800;border-top:2px solid var(--blue)}
 .done b{display:block;font-family:Fredoka,Nunito,sans-serif;font-size:26px;color:var(--green);margin-bottom:6px}
 footer.site{display:flex;align-items:center;justify-content:center;gap:12px;padding:22px max(5vw,16px) 30px;border-top:1px solid var(--line);color:var(--mute);font-size:14px;text-align:left}
 footer.site img{width:40px;height:40px;flex:none}
+.sv h2{font-family:Fredoka,Nunito,sans-serif;font-size:24px;margin:36px 0 4px;padding-top:14px;border-top:4px solid var(--green);color:light-dark(var(--deep),#fff)}
+.sv .note{margin:0 0 14px}
+.bq{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:12px}
+.bq h3{font-size:15px;margin:0 0 10px;font-family:Nunito,sans-serif;font-weight:800;line-height:1.35}
+.br{display:grid;grid-template-columns:minmax(0,1fr) 72px;gap:4px 10px;align-items:center;margin:8px 0}
+.br .t{font-size:14px}.br .n{font-size:13px;text-align:right;font-variant-numeric:tabular-nums;color:var(--mute);white-space:nowrap}
+.br .bar{grid-column:1/-1;height:8px;border-radius:99px;background:var(--line);overflow:hidden}.br .bar i{display:block;height:100%;background:var(--blue);border-radius:99px}
+.br.top .bar i{background:var(--green)}
 .empty{padding:28px;text-align:center;color:var(--mute);background:var(--card);border-radius:14px}
 [hidden]{display:none!important}
 @media(max-width:600px){table{font-size:13px}.top{gap:12px}header p{font-size:13px}}
@@ -191,9 +199,10 @@ footer.site img{width:40px;height:40px;flex:none}
   </section>
 
   <section id="v-resumen" hidden>
-    <div class="mebar" style="border-left-color:var(--blue)"><span><b>La Carpa Farmacéutica 2026 terminó.</b> Gracias a todos los que participaron. Este es el resumen de las mediciones realizadas.</span></div>
+    <div class="mebar" style="border-left-color:var(--blue)"><span><b>La Carpa Farmacéutica 2026 terminó.</b> Gracias a todos los que participaron. Este es el resumen de las mediciones y encuestas realizadas.</span></div>
     <div class="kpis" id="kpis"></div>
     <div class="grid2" id="tabs"></div>
+    <div id="surv"></div>
   </section>
   <section id="v-asistencia" hidden>
     <div class="tools"><div class="seg" data-k="grupo" data-o="U. de La Frontera|U. Autónoma|U. Católica de Temuco|Profesionales|Colegio QF|Otra institución"></div></div>
@@ -603,6 +612,27 @@ $('#f-automed').addEventListener('submit',ev=>{ev.preventDefault();const f=$('#f
 let sConocen=[],sAutomed=[];
 function renderSCount(){$('#n-conocen').textContent=sConocen.length+(sConocen.length===1?' respuesta':' respuestas');$('#n-automed').textContent=sAutomed.length+(sAutomed.length===1?' respuesta':' respuestas')}
 
+/* resumen de encuestas */
+function bars(title,counts,total,note){const mx=Math.max(0,...counts.map(c=>c[1]));
+  return `<div class="bq"><h3>${esc(title)}</h3>${total?counts.map(([l,n])=>{const p=total?Math.round(n*100/total):0;return `<div class="br${n&&n===mx?' top':''}"><span class="t">${esc(l)}</span><span class="n">${n} · ${p}%</span><span class="bar"><i style="width:${p}%"></i></span></div>`}).join(''):'<p class="note">Sin respuestas.</p>'}${note?`<p class="note" style="margin:8px 0 0">${esc(note)}</p>`:''}</div>`}
+const cnt=(arr,f,opts)=>opts.map(o=>[o,arr.filter(r=>f(r)===o).length]);
+function renderSurv(){const el=$('#surv');if(!el)return;let h='';
+  const C=sConocen;h+=`<section class="sv"><h2>Encuesta «¿Cuánto nos conocen?»</h2><p class="note">${C.length} ${C.length===1?'persona encuestada':'personas encuestadas'}.</p>`;
+  for(const q of CONOCEN){const opts=q.o;h+=bars(q.t,cnt(C,r=>r[q.id],opts),C.length,q.id==='p2'&&C.some(r=>r.p2otro)?'Las respuestas «Otro» incluyen texto libre; se ven en la consola de Firebase.':'')}
+  h+='</section>';
+  const A=sAutomed;const si=A.filter(r=>r.q2==='Sí');
+  h+=`<section class="sv"><h2>Encuesta «Influencia de los medios de comunicación en la automedicación»</h2><p class="note">${A.length} ${A.length===1?'persona encuestada':'personas encuestadas'} · ${si.length} se ${si.length===1?'ha':'han'} automedicado.</p>`;
+  const eg=r=>{const e=r.edad;return e==null?'':e<18?'Menor de 18':e<30?'18 a 29':e<45?'30 a 44':e<60?'45 a 59':e<75?'60 a 74':'75 y más'};
+  h+=bars('Edad',cnt(A,eg,GRUPOS),A.length);
+  h+=bars('Sexo biológico',cnt(A,r=>r.sexo,['H','M','Prefiero no decir']).map(([l,n])=>[l==='H'?'Hombre':l==='M'?'Mujer':l,n]),A.length);
+  h+=bars('Vive en',cnt(A,r=>r.zona,['Zona urbana','Zona rural']),A.length);
+  h+=bars(AUTOMED[0].t,cnt(A,r=>r.q1,['Sí','No']),A.length);
+  h+=bars(AUTOMED[1].t,cnt(A,r=>r.q2,['Sí','No']),A.length);
+  h+=bars(AUTOMED[2].t,cnt(si,r=>r.q3,['Sí','No']),si.length,'Solo personas que se han automedicado.');
+  h+=bars(AUTOMED[3].t,cnt(si,r=>r.q4,['Sí','No']),si.length,'Solo personas que se han automedicado.');
+  const o5=AUTOMED[4].o;h+=bars(AUTOMED[4].t.replace(' (puede marcar varias)',''),o5.map(([k,l])=>[l,si.filter(r=>Array.isArray(r.q5)&&r.q5.includes(k)).length]).sort((a,b)=>b[1]-a[1]),si.length,'Solo personas que se han automedicado. Cada persona podía marcar varias opciones, así que los porcentajes suman más de 100%.');
+  h+='</section>';el.innerHTML=h}
+
 /* routing */
 const CERRADA=true;
 function route(){let v=['registrar','registros','resumen','asistencia','encuestas','material'].includes(location.hash.slice(1))?location.hash.slice(1):'registrar';
@@ -615,7 +645,7 @@ function route(){let v=['registrar','registros','resumen','asistencia','encuesta
 addEventListener('hashchange',()=>{route();if(location.hash==='#encuestas'&&!inked)requestAnimationFrame(sizeSig)});route();
 
 function renderAll(){$('#count').textContent=rows.length+(rows.length===1?' medición':' mediciones');renderList();renderSummary()}
-enforceDay();renderAll();live();renderAtt();showMe();
+enforceDay();renderAll();live();renderAtt();showMe();renderSurv();
 
 
 (()=>{
@@ -638,8 +668,8 @@ enforceDay();renderAll();live();renderAtt();showMe();
     rows=snap.docs.map(d=>({id:d.id,...d.data()})).filter(r=>!r.anulado);renderAll()},
     e=>{clearTimeout(t);ban.textContent=e&&e.code==='permission-denied'?'La base de datos no permite leer: revisa las reglas de Firestore.':'Se perdió la conexión con la base de datos. Recarga la página.'});
   db.collection('inscritos').onSnapshot(snap=>{extra=snap.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x&&x.nombre&&!x.anulado&&GMAP[Object.keys(GMAP).find(k=>GMAP[k]===x.grupo)]);renderAtt()},()=>{});
-  db.collection('encuesta_conocen').onSnapshot(sn=>{sConocen=sn.docs.map(d=>({id:d.id,...d.data()}));renderSCount()},()=>{});
-  db.collection('encuesta_automedicacion').onSnapshot(sn=>{sAutomed=sn.docs.map(d=>({id:d.id,...d.data()}));renderSCount()},()=>{});
+  db.collection('encuesta_conocen').onSnapshot(sn=>{sConocen=sn.docs.map(d=>({id:d.id,...d.data()}));renderSCount();renderSurv()},()=>{});
+  db.collection('encuesta_automedicacion').onSnapshot(sn=>{sAutomed=sn.docs.map(d=>({id:d.id,...d.data()}));renderSCount();renderSurv()},()=>{});
   db.collection('asistencia').onSnapshot(snap=>{const n={};snap.docs.forEach(d=>{n[d.id]=d.data()});for(const id of busy)if(att[id])n[id]=att[id];att=n;renderAtt()},()=>{});
 })();
 }
